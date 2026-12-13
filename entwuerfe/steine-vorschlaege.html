@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Steine – Vorschläge</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1a1a1a;font-family:Consolas,monospace;color:#fff;padding:20px;width:1300px}
+h1{font-size:20px;letter-spacing:.15em;color:#ffd60a;margin-bottom:4px}
+.sub{font-size:12px;color:#aaa;margin-bottom:16px;font-family:system-ui,sans-serif}
+.row{display:flex;gap:16px}
+.col{width:305px;background:#000;border:3px solid #333;border-radius:14px;padding:12px}
+.col.now{border-color:#555}
+.lab{font-size:14px;font-weight:700;letter-spacing:.1em;color:#ffd60a}
+.col.now .lab{color:#999}
+.desc{font-size:11px;color:#bbb;font-family:system-ui,sans-serif;line-height:1.45;height:62px;margin-top:4px}
+canvas{display:block;margin:6px auto 0;image-rendering:pixelated;max-width:100%}
+.cap{font-size:9px;color:#777;text-align:center;letter-spacing:.08em;margin-top:4px}
+.leg{display:grid;grid-template-columns:1fr;gap:6px;margin-top:12px}
+.leg div{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:700;letter-spacing:.05em}
+.leg canvas{margin:0;flex:none}
+</style></head><body>
+<h1>STEINE BESSER UNTERSCHEIDEN – 3 VORSCHLÄGE</h1>
+<div class="sub">Problem heute: Extra-Steine (farbiger Rahmen) und Steine mit 2 Treffern (weisser Rahmen) sehen sich zu ähnlich. Oben die Mauer in Originalgrösse ×2, unten jede Steinart gross. Bewegung (Funkeln, Leuchten) ist im Bild nur angedeutet.</div>
+<div class="row" id="row"></div>
+<script>
+const RETRO=['#ff2d55','#ff9500','#ffd60a','#34c759','#0a84ff','#bf5af2'];
+const SC={laser:'#ff3b3b',multi:'#ff4b5c',wide:'#a96cff',slow:'#38c9f4',bomb:'#ff6b35',points:'#ff4fd8'};
+const SYM={laser:'⇡',multi:'×2',wide:'↔',slow:'◷',bomb:'✸',points:'★'};
+function bevel(x,bx,by,w,h){x.fillStyle='rgba(255,255,255,.38)';x.fillRect(bx,by,w,2);x.fillRect(bx,by,2,h);x.fillStyle='rgba(0,0,0,.42)';x.fillRect(bx,by+h-2,w,2);x.fillRect(bx+w-2,by,2,h);}
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r*f);g=Math.round(g*f);b=Math.round(b*f);return 'rgb('+Math.min(255,r)+','+Math.min(255,g)+','+Math.min(255,b)+')';}
+function text(x,t,cx,cy,size,col){x.fillStyle=col;x.font='700 '+size+'px Consolas,monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(t,cx,cy+1);}
+
+// kind: n,h2,h3,ex,rnd,sil ; type for extras
+const V={
+ now(x,k,bx,by,w,h,col,type){
+  if(k==='rnd'){x.fillStyle='#fff';x.fillRect(bx,by,w,h);bevel(x,bx,by,w,h);text(x,'?',bx+w/2,by+h/2,Math.round(h*.8),'#bf5af2');}
+  else if(k==='ex'){const c=SC[type];x.fillStyle='#000';x.fillRect(bx,by,w,h);x.strokeStyle=c;x.lineWidth=2;x.strokeRect(bx+1,by+1,w-2,h-2);text(x,SYM[type],bx+w/2,by+h/2,Math.round(Math.min(h*.62,w*.5)),c);}
+  else if(k==='sil'){x.fillStyle='#8e8e93';x.fillRect(bx,by,w,h);bevel(x,bx,by,w,h);x.fillStyle='#3a3a3c';for(const [a,b] of [[4,4],[w-6,4],[4,h-6],[w-6,h-6]])x.fillRect(bx+a,by+b,2,2);}
+  else{x.fillStyle=col;x.fillRect(bx,by,w,h);bevel(x,bx,by,w,h);if(k!=='n'){x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(bx+4,by+4,w-8,h-8);}if(k==='h3'){x.fillStyle='#fff';x.fillRect(bx+w/2-2,by+h/2-2,4,4);}}
+ },
+ // A: Extras leuchten (Glanz + Glühen), Härte als Punkte unten
+ a(x,k,bx,by,w,h,col,type){
+  if(k==='rnd'){const g=x.createLinearGradient(bx,by,bx+w,by+h);RETRO.forEach((c,i)=>g.addColorStop(i/5,c));x.fillStyle=g;x.fillRect(bx,by,w,h);bevel(x,bx,by,w,h);text(x,'?',bx+w/2,by+h/2,Math.round(h*.8),'#fff');x.strokeStyle='#000';x.lineWidth=1;}
+  else if(k==='ex'){const c=SC[type];x.save();x.shadowColor=c;x.shadowBlur=w*.45;x.fillStyle='#000';x.fillRect(bx,by,w,h);x.restore();x.fillStyle='#000';x.fillRect(bx,by,w,h);x.strokeStyle=c;x.lineWidth=2;x.strokeRect(bx+1,by+1,w-2,h-2);text(x,SYM[type],bx+w/2,by+h/2,Math.round(Math.min(h*.62,w*.5)),c);
+    // Funkel-Stern in der Ecke
+    x.fillStyle='#fff';const s=Math.max(2,Math.round(w*.09));x.fillRect(bx+w-s*2,by+s*.5,s*.6,s*2);x.fillRect(bx+w-s*2.7,by+s*1.2,s*2,s*.6);}
+  else if(k==='sil')V.now(x,k,bx,by,w,h,col,type);
+  else{x.fillStyle=k==='n'?col:shade(col,.72);x.fillRect(bx,by,w,h);bevel(x,bx,by,w,h);
+    const n=k==='h2'?2:(k==='h3'?3:0),d=Math.max(2,Math.round(h*.18)),gap=d*1.6;
+    for(let i=0;i<n;i++){x.fillStyle='#fff';x.fillRect(Math.round(bx+w/2-(n-1)*gap/2+i*gap-d/2),Math.round(by+h/2-d/2),d,d);}}
+ },
+ // B: Extras als Geschenk (heller Stein, Schleife in Extra-Farbe), Härte als dunkle Panzerplatten
+ b(x,k,bx,by,w,h,col,type){
+  if(k==='rnd'){x.fillStyle='#fff';x.fillRect(bx,by,w,h);bevel(x,bx,by,w,h);const rc=['#ff2d55','#ffd60a','#34c759','#0a84ff'];const rw=Math.max(2,Math.round(w*.12));x.fillStyle=rc[0];x.fillRect(bx+w/2-rw/2,by,rw,h);x.fillStyle=rc[3];x.fillRect(bx,by+h/2-rw/2,w,rw);text(x,'?',bx+w/2,by+h/2,Math.round(h*.6),'#000');}
+  else if(k==='ex'){const c=SC[type];x.fillStyle='#fff6d8';x.fillRect(bx,by,w,h);bevel(x,bx,by,w,h);const rw=Math.max(2,Math.round(w*.13));x.fillStyle=c;x.fillRect(bx+w/2-rw/2,by,rw,h);x.fillRect(bx,by+h/2-rw/2,w,rw);
+    // Schleife
+    const s=Math.max(2,Math.round(h*.2));x.fillRect(bx+w/2-s*1.6,by+1,s,s);x.fillRect(bx+w/2+s*.6,by+1,s,s);}
+  else if(k==='sil')V.now(x,k,bx,by,w,h,col,type);
+  else{x.fillStyle=col;x.fillRect(bx,by,w,h);bevel(x,bx,by,w,h);
+    if(k!=='n'){x.fillStyle='rgba(0,0,0,.45)';const step=Math.max(4,Math.round(w*.2));x.save();x.beginPath();x.rect(bx+2,by+2,w-4,h-4);x.clip();for(let t=-h;t<w;t+=step){x.beginPath();x.moveTo(bx+t,by+h);x.lineTo(bx+t+h,by);x.lineTo(bx+t+h+step*.4,by);x.lineTo(bx+t+step*.4,by+h);x.fill();}x.restore();}
+    if(k==='h3'){x.strokeStyle='#000';x.lineWidth=2;x.strokeRect(bx+1,by+1,w-2,h-2);x.fillStyle='rgba(255,255,255,.55)';x.fillRect(bx+2,by+2,w-4,2);}}
+ },
+ // C: Extras in Mauerfarbe mit weissem Kreis-Abzeichen + Symbol, Härte = dicker, höherer Stein (3D) mit Rissen nach Treffer
+ c(x,k,bx,by,w,h,col,type){
+  if(k==='rnd'){x.fillStyle='#bf5af2';x.fillRect(bx,by,w,h);bevel(x,bx,by,w,h);const r=h*.42;x.fillStyle='#fff';x.beginPath();x.arc(bx+w/2,by+h/2,r,0,7);x.fill();text(x,'?',bx+w/2,by+h/2,Math.round(h*.6),'#bf5af2');}
+  else if(k==='ex'){const c=SC[type];x.fillStyle=col;x.fillRect(bx,by,w,h);bevel(x,bx,by,w,h);const r=h*.42;x.fillStyle='#fff';x.beginPath();x.arc(bx+w/2,by+h/2,r,0,7);x.fill();text(x,SYM[type],bx+w/2,by+h/2,Math.round(h*.52),'#000');}
+  else if(k==='sil')V.now(x,k,bx,by,w,h,col,type);
+  else{
+    const lift=k==='n'?0:(k==='h2'?Math.max(2,Math.round(h*.18)):Math.max(3,Math.round(h*.3)));
+    if(lift){x.fillStyle=shade(col,.45);x.fillRect(bx,by+h-lift,w,lift);}
+    x.fillStyle=col;x.fillRect(bx,by,w,h-lift);bevel(x,bx,by,w,h-lift);
+    if(k==='h3'){x.fillStyle=shade(col,.45);x.fillRect(bx,by+Math.round((h-lift)/2),w,Math.max(1,Math.round(h*.07)));}
+  }
+ }
+};
+const WALL=[
+ ['n','h2','ex:laser','n','n','h3','n'],
+ ['h2','n','n','rnd','n','n','h2'],
+ ['n','sil','h2','n','ex:bomb','n','sil'],
+ ['ex:multi','n','h3','h2','n','h2','n'],
+ ['n','h2','n','n','ex:wide','rnd','h3'],
+ ['h3','n','ex:slow','n','h2','n','n'],
+];
+function drawWall(cv,v){const x=cv.getContext('2d');const w=22,h=19,g=2,s=2;cv.width=(WALL[0].length*(w+g)+g)*s;cv.height=(WALL.length*(h+5)+4)*s;x.scale(s,s);x.fillStyle='#000';x.fillRect(0,0,cv.width,cv.height);
+ WALL.forEach((r,ri)=>r.forEach((cell,ci)=>{const [k,t]=cell.split(':');const bx=g+ci*(w+g),by=2+ri*(h+5);V[v](x,k,bx,by,w,h,RETRO[ri],t);x.strokeStyle='#000';x.lineWidth=1;x.strokeRect(bx+.5,by+.5,w-1,h-1);}));}
+function one(v,k,t,col){const cv=document.createElement('canvas');const w=22,h=19,s=3;cv.width=w*s+12;cv.height=h*s+12;const x=cv.getContext('2d');x.translate(6,6);x.scale(s,s);V[v](x,k,0,0,w,h,col,t);return cv;}
+const COLS=[
+ ['now','HEUTE','Extra = schwarz mit farbigem Rahmen. 2 Treffer = weisser Innenrahmen. Beides «Rahmen» – darum die Verwechslung.'],
+ ['a','A · LEUCHTEN + PUNKTE','Extras glühen in ihrer Farbe und funkeln (blinkt im Spiel). Rahmen gibt es nur noch bei Extras. Harte Steine sind dunkler und zeigen ihre Treffer als Punkte: •• = 2, ••• = 3.'],
+ ['b','B · GESCHENK + PANZER','Extras sind helle Geschenk-Päckchen mit Schleife in der Extra-Farbe – sofort als Überraschung erkennbar. Harte Steine bekommen dunkle Panzer-Streifen, 3 Treffer zusätzlich einen dicken Rand.'],
+ ['c','C · ABZEICHEN + DICK','Extras behalten die Mauerfarbe, tragen aber ein weisses rundes Abzeichen mit Symbol (wie ein Knopf). Harte Steine sind «dicker» (sichtbare Unterkante), 3 Treffer noch dicker mit Fuge.'],
+];
+const row=document.getElementById('row');
+for(const [v,lab,desc] of COLS){
+ const d=document.createElement('div');d.className='col'+(v==='now'?' now':'');
+ d.innerHTML='<div class="lab">'+lab+'</div><div class="desc">'+desc+'</div>';
+ const cv=document.createElement('canvas');drawWall(cv,v);d.appendChild(cv);
+ const cap=document.createElement('div');cap.className='cap';cap.textContent='MAUER IN SPIELGRÖSSE ×2';d.appendChild(cap);
+ const leg=document.createElement('div');leg.className='leg';
+ for(const [k,t,name] of [['n',null,'NORMAL · 1 TREFFER'],['h2',null,'2 TREFFER'],['h3',null,'3 TREFFER'],['ex','laser','EXTRA (HIER: LASER)'],['rnd',null,'ÜBERRASCHUNG / ZUFALL'],['sil',null,'UNZERSTÖRBAR']]){
+  const it=document.createElement('div');it.appendChild(one(v,k,t,'#0a84ff'));const sp=document.createElement('span');sp.textContent=name;it.appendChild(sp);leg.appendChild(it);}
+ d.appendChild(leg);row.appendChild(d);
+}
+</script></body></html>
