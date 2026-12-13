@@ -47,6 +47,41 @@ canvas{display:block;width:100%;height:var(--game-h,600px);touch-action:none;bac
 .mrow{display:flex;gap:10px;width:100%;max-width:300px}.mrow .mbtn{flex:1}
 .mlabel{width:100%;max-width:300px;color:var(--red);font-size:11px;letter-spacing:.16em;font-weight:700;margin-top:6px}
 
+/* Menü mit Reitern */
+#menu{gap:10px}
+.mbtn.big{font-size:18px;padding:14px 10px;letter-spacing:.22em}
+.mbtn.danger{border-color:#ff2d55;color:#ff2d55}
+.mbtn.subtle{border-width:2px;font-size:11px;padding:8px;opacity:.85}
+.mbtn.armed{background:#ff2d55;color:#000}
+.tabs{display:flex;width:100%;max-width:300px;border-bottom:3px solid var(--line)}
+.tab{flex:1;background:#000;border:none;color:#888;font-size:12px;font-weight:700;letter-spacing:.14em;padding:10px 0}
+.tab.sel{background:var(--line);color:#000}
+.tabpanel{width:100%;max-width:300px;display:flex;flex-direction:column;gap:10px}
+.tabpanel .mbtn{max-width:none}
+.minfo{font-size:12px;color:#aaa;letter-spacing:.1em}.minfo b{color:#fff}
+.mbar{height:10px;border:2px solid var(--line)}.mbar i{display:block;height:100%;width:0;background:#34c759}
+.mlabel span{color:#888;font-size:9px;letter-spacing:.08em;margin-left:6px}
+.chips{display:flex;gap:5px}
+.chip{flex:1;background:#000;border:2px solid #444;color:#999;font-size:9px;font-weight:700;padding:7px 0;line-height:1.35;letter-spacing:.03em}
+.chip.sel{border-color:var(--yellow);color:var(--yellow)}
+.toggles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tg{background:#000;border:3px solid #555;color:#777;font-size:12px;font-weight:700;letter-spacing:.1em;padding:14px 4px}
+.tg .ic{display:block;font-size:22px;margin-bottom:6px}
+.tg.on{border-color:#34c759;color:#34c759}
+.mnote{font-size:11px;line-height:1.55;color:#bbb;font-family:system-ui,sans-serif}
+.legend{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 10px;font-size:9px;font-weight:700;color:#ddd;letter-spacing:.04em}
+.legend div{display:flex;align-items:center;gap:7px}
+.legend i{display:grid;place-items:center;width:26px;height:16px;flex:none;font-style:normal;font-size:10px}
+.lg-norm{background:#0a84ff}.lg-two{background:#0a84ff;box-shadow:inset 0 0 0 3px #0a84ff,inset 0 0 0 5px #fff}
+.lg-three{background:#0a84ff;box-shadow:inset 0 0 0 3px #0a84ff,inset 0 0 0 5px #fff;position:relative}.lg-three::after{content:"";width:4px;height:4px;background:#fff}
+.lg-silver{background:#8e8e93}.lg-extra{background:#000;border:2px solid #ff3b3b;color:#ff3b3b}.lg-rand{background:#fff;color:#bf5af2}
+#soundBtn{min-width:40px}
+#toast{position:absolute;left:50%;top:40%;transform:translateX(-50%);z-index:30;background:#000;border:3px solid #ffd60a;color:#ffd60a;padding:8px 14px;text-align:center;pointer-events:none;white-space:nowrap;animation:toastIn .18s steps(3,end)}
+#toast b{display:block;font-size:15px;letter-spacing:.16em}
+#toast small{display:block;color:#ddd;font-size:10px;letter-spacing:.06em;margin-top:3px}
+#toast small:empty{display:none}
+@keyframes toastIn{from{transform:translateX(-50%) scale(.6)}}
+
 /* Geschwindigkeit im Menü */
 .speedOverlay{width:100%;max-width:300px}
 .speedToggle{display:none}
@@ -95,37 +130,68 @@ canvas{display:block;width:100%;height:var(--game-h,600px);touch-action:none;bac
 
     <div id="menu" class="hidden" aria-label="Menü">
       <h2>PAUSE</h2>
-      <button id="resumeBtn" class="mbtn main" type="button">▶ WEITER</button>
-      <button id="start" class="mbtn" type="button">NEUSTART</button>
-      <div class="mrow">
-        <button id="shuffleBtn" class="mbtn" type="button">MISCHEN</button>
-        <button id="musicToggle" class="mbtn" type="button" aria-label="Ton an" title="Ton an">🔊 TON</button>
+      <button id="resumeBtn" class="mbtn main big" type="button">▶ WEITER</button>
+      <div class="tabs" role="tablist">
+        <button class="tab sel" type="button" data-tab="spiel" role="tab">SPIEL</button>
+        <button class="tab" type="button" data-tab="ton" role="tab">TON</button>
+        <button class="tab" type="button" data-tab="hilfe" role="tab">HILFE</button>
       </div>
-      <button id="hsBtn" class="mbtn" type="button">HIGHSCORES</button>
 
-      <div class="mlabel">GESCHWINDIGKEIT</div>
-      <div class="speedOverlay" id="speedOverlay">
-        <button class="speedToggle" id="speedToggle" type="button">GESCHW. ×1,0</button>
-        <div class="speedPanel">
-          <div class="speedHead"><span>MEHR TEMPO = MEHR PUNKTE</span><b id="speedValue">×1,0 · 1× PUNKTE</b></div>
-          <input id="speedSlider" type="range" min="0" max="4" step="1" value="0" aria-label="Geschwindigkeit und Punkte-Multiplikator">
-          <div class="speedTicks"><span>1,0</span><span>1,2</span><span>1,5</span><span>1,7</span><span>2,0</span></div>
+      <div class="tabpanel" id="tab-spiel">
+        <div class="minfo" id="menuInfo">LEVEL 1</div>
+        <div class="mbar"><i id="menuBar"></i></div>
+        <div class="mlabel">TEMPO <span>MEHR TEMPO = MEHR PUNKTE</span></div>
+        <div class="chips" id="speedChips">
+          <button type="button" class="chip" data-speed="0">LOCKER<br>×1</button>
+          <button type="button" class="chip" data-speed="1">FLOTT<br>×1,2</button>
+          <button type="button" class="chip" data-speed="2">SCHNELL<br>×1,5</button>
+          <button type="button" class="chip" data-speed="3">WILD<br>×1,7</button>
+          <button type="button" class="chip" data-speed="4">TURBO<br>×2</button>
+        </div>
+        <button id="hsBtn" class="mbtn" type="button">🏆 HIGHSCORES</button>
+        <button id="restartLevelBtn" class="mbtn danger" type="button">↺ LEVEL NEU STARTEN</button>
+        <button id="start" class="mbtn danger subtle" type="button">NEUES SPIEL AB LEVEL 1</button>
+        <button id="shuffleBtn" class="hidden" type="button" tabindex="-1">MISCHEN</button>
+      </div>
+
+      <div class="tabpanel hidden" id="tab-ton">
+        <div class="toggles">
+          <button type="button" class="tg" data-set="music"><span class="ic">♫</span>MUSIK</button>
+          <button type="button" class="tg" data-set="sfx"><span class="ic">♪</span>TÖNE</button>
+          <button type="button" class="tg" data-set="vibra"><span class="ic">≈</span>VIBRATION</button>
+          <button type="button" class="tg" data-set="shake"><span class="ic">✶</span>WACKELN</button>
+        </div>
+        <div class="mnote">Grün = an. Der Lautsprecher-Knopf unten neben MENÜ schaltet Musik und Töne mit einem Tipp stumm.</div>
+      </div>
+
+      <div class="tabpanel hidden" id="tab-hilfe">
+        <div class="mlabel">SO GEHT'S</div>
+        <div class="mnote">Tippe ins Feld, wohin der Ball fliegen soll. Wische, um den Schläger zu bewegen. Fang fallende Extras mit dem Schläger.</div>
+        <div class="mlabel">STEINE</div>
+        <div class="legend">
+          <div><i class="lg-norm"></i>1 TREFFER</div>
+          <div><i class="lg-two"></i>2 TREFFER</div>
+          <div><i class="lg-three"></i>3 TREFFER</div>
+          <div><i class="lg-silver"></i>UNZERSTÖRBAR</div>
+          <div><i class="lg-extra">L</i>ENTHÄLT EXTRA</div>
+          <div><i class="lg-rand">?</i>ÜBERRASCHUNG</div>
+        </div>
+        <div class="mlabel">EXTRAS</div>
+        <div class="powerups">
+          <div class="pu gold"><div class="icon">★</div><small>EXTRA<br>PUNKTE</small></div>
+          <div class="pu pink"><div class="icon">×2</div><small>MEHR<br>BÄLLE</small></div>
+          <div class="pu yellow"><div class="icon">W</div><small>BREITER<br>BALKEN</small></div>
+          <div class="pu red"><div class="icon">L</div><small>LASER<br>SCHIESSEN</small></div>
+          <div class="pu green"><div class="icon">C</div><small>BÄLLE<br>FANGEN</small></div>
+          <div class="pu cyan"><div class="icon">❄</div><small>LANGSAM<br>MODUS</small></div>
+          <div class="pu violet"><div class="icon">◆</div><small>ZUFALLS<br>BONUS</small></div>
+          <div class="pu orange"><div class="icon">●</div><small>BOMBEN<br>BLOCK</small></div>
+          <div class="pu gold"><div class="icon">↯</div><small>DURCH-<br>BRUCH</small></div>
         </div>
       </div>
-
-      <div class="mlabel">EXTRAS</div>
-      <div class="powerups">
-        <div class="pu gold"><div class="icon">★</div><small>EXTRA<br>PUNKTE</small></div>
-        <div class="pu pink"><div class="icon">×2</div><small>DOPPEL<br>BÄLLE</small></div>
-        <div class="pu yellow"><div class="icon">W</div><small>BREITER<br>BALKEN</small></div>
-        <div class="pu red"><div class="icon">L</div><small>LASER<br>SCHIESSEN</small></div>
-        <div class="pu green"><div class="icon">C</div><small>BÄLLE<br>FANGEN</small></div>
-        <div class="pu cyan"><div class="icon">❄</div><small>LANGSAM<br>MODUS</small></div>
-        <div class="pu violet"><div class="icon">◆</div><small>ZUFALLS<br>BONUS</small></div>
-        <div class="pu orange"><div class="icon">●</div><small>BOMBEN<br>BLOCK</small></div>
-        <div class="pu gold"><div class="icon">↯</div><small>DURCH-<br>BRUCH</small></div>
-      </div>
     </div>
+    <div id="toast" class="hidden" aria-live="polite"><b id="toastTitle"></b><small id="toastText"></small></div>
+    <div class="hidden" aria-hidden="true"><div id="speedOverlay"><button id="speedToggle" type="button" tabindex="-1"></button><span id="speedValue"></span><input id="speedSlider" type="range" min="0" max="4" step="1" value="0" tabindex="-1"></div></div>
 
     <div id="highscorePanel" class="hidden" aria-live="polite">
       <div class="hsTitle">HIGHSCORE · TOP 10</div>
@@ -141,7 +207,7 @@ canvas{display:block;width:100%;height:var(--game-h,600px);touch-action:none;bac
 
   <div class="bottom">
     <div id="lives" aria-label="Leben"></div>
-    <div class="btns"><button id="menuBtn" type="button" aria-label="Pause und Menü">❚❚ MENÜ</button></div>
+    <div class="btns"><button id="soundBtn" type="button" aria-label="Ton aus">🔊</button><button id="menuBtn" type="button" aria-label="Pause und Menü">❚❚ MENÜ</button></div>
   </div>
 </div>
 
@@ -152,6 +218,11 @@ const speedLevels=[1,1.2,1.5,1.7,2];
 const appEl=document.getElementById('app'),boardEl=document.getElementById('board'),controlsEl=document.querySelector('.controls'),powerupsEl=document.querySelector('.powerups'),speedOverlay=document.getElementById('speedOverlay'),speedToggle=document.getElementById('speedToggle');
 const hiEl=document.getElementById('hiscore'),menuEl=document.getElementById('menu'),menuBtn=document.getElementById('menuBtn'),resumeBtn=document.getElementById('resumeBtn'),hsBtn=document.getElementById('hsBtn');
 let paused=false;
+const SETTINGS_KEY='neonBreakerSettingsV1';
+const settings=(()=>{const d={music:true,sfx:true,vibra:true,shake:!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)};try{return Object.assign(d,JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}'))}catch(e){return d}})();
+function saveSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings))}catch(e){}}
+function vibrate(p){if(!settings.vibra||!navigator.vibrate)return;try{navigator.vibrate(p)}catch(e){}}
+let levelTotal=1;
 function enterGameFullscreen(){
   try{
     const el=document.documentElement;
@@ -198,6 +269,7 @@ function initAudio(){
 
 let bgmGain=null,bgmTimer=null,bgmNext=0,bgmStep=0,bgmRunning=false;
 function startArcadeBGM(){
+ if(!settings.music)return;
  try{
   initAudio(); if(!audioCtx)return;
   if(audioCtx.state==='suspended') audioCtx.resume();
@@ -406,7 +478,7 @@ function stopPierceHiss(){
 }
 
 function sfx(name){
-  if(!audioCtx)return;
+  if(!audioCtx||!settings.sfx)return;
   switch(name){
     case 'start': tone(330,.08,'square',.5,70); setTimeout(()=>tone(494,.10,'square',.45,90),55); setTimeout(()=>tone(660,.12,'square',.42,110),120); break;
     case 'paddle': tone(220,.045,'triangle',.28,35); break;
@@ -787,6 +859,8 @@ function levelBuild(){
           const sourcePc=mirror?(srcLine.length-1-pc):pc;
           const col=leftCol+sourcePc;
           if(col<0||col>=cols||blockedByWeakPoint(offsetRow+pr,col))continue;
+          // Platz schon belegt? Sonst liegt ein Stein versteckt unter einem anderen (Level hing fest).
+          if(bricks.some(q=>q.row===offsetRow+pr&&q.colIndex===col))continue;
           if(Math.random()>.94)continue;
           const special=Math.random()<specialChance*.7;
           let type=special?pickSpecialType():null;
@@ -920,6 +994,18 @@ function levelBuild(){
 }
 
 function repairSilverSafety(){
+  // Pro Platz nur ein Stein: unzerstörbare zuerst behalten, Doppelte entfernen.
+  {
+    const byPlace=new Map();
+    for(const br of bricks){
+      if(!br.alive)continue;
+      const key=br.row+':'+br.colIndex;
+      const other=byPlace.get(key);
+      if(!other){byPlace.set(key,br);continue;}
+      if(br.indestructible&&!other.indestructible){other.alive=false;byPlace.set(key,br);}
+      else br.alive=false;
+    }
+  }
   // Silber ist immer ein isoliertes Hindernis. Keine zwei Silberblöcke
   // dürfen sich horizontal, vertikal oder diagonal berühren. Dadurch kann
   // Silber niemals eine geschlossene Tasche bilden, in der ein normaler
@@ -1760,7 +1846,7 @@ function launchToward(clientX,clientY){
  // Der Finger ist das echte Ziel. Nur ein Tippen direkt auf/unter
  // der Kugel wird auf eine sinnvolle Aufwärtsrichtung begrenzt.
  if(Math.hypot(dx,dy)<8){dx=0;dy=-1;}
- if(dy>=-8)dy=-8;
+ if(dy>-Math.abs(dx)*0.6)dy=-Math.abs(dx)*0.6; if(dy>=-8)dy=-8;
 
  const s=effectiveSpeed();
  const len=Math.hypot(dx,dy)||1;
@@ -1770,6 +1856,7 @@ function launchToward(clientX,clientY){
  waiting=false;
 }
 start.onclick=()=>{
+ if(lives>0 && !confirmArm(start))return;
  initAudio();
  // Nach GAME OVER beginnt ein echter Neustart mit 3 Leben und Level 1.
  if(lives<=0){
@@ -1842,7 +1929,7 @@ function releaseCaught(direction){
 }
 
 const musicToggle=document.getElementById('musicToggle');
-musicToggle.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(bgmRunning){stopArcadeBGM();musicToggle.textContent='🔇'; musicToggle.setAttribute('aria-label','Ton aus'); musicToggle.title='Ton aus'}else{startArcadeBGM();if(bgmGain)bgmGain.gain.value=.36;musicToggle.textContent='🔊'; musicToggle.setAttribute('aria-label','Ton an'); musicToggle.title='Ton an'}});
+// (früherer Musik-Knopf: jetzt Ton-Reiter im Menü und Lautsprecher-Knopf unten)
 speedToggle.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();speedOverlay.classList.toggle('open');});
 document.addEventListener('pointerdown',e=>{if(!speedOverlay.contains(e.target))speedOverlay.classList.remove('open')});
 
@@ -1918,7 +2005,7 @@ function aimCaughtAt(clientX,clientY){
  caught.forEach((b)=>{
    let dx=tx-b.x,dy=ty-b.y;
    if(Math.hypot(dx,dy)<8){dx=0;dy=-1;}
-   if(dy>=-8)dy=-8;
+   if(dy>-Math.abs(dx)*0.6)dy=-Math.abs(dx)*0.6; if(dy>=-8)dy=-8;
    const s=effectiveSpeed(),len=Math.hypot(dx,dy)||1;
    b.caught=false;
    b.vx=(dx/len)*s;
@@ -2085,7 +2172,8 @@ function powerDrop(px,py,type){
     if(level%2!==0 || lifeRewardDroppedThisLevel) return false;
     lifeRewardDroppedThisLevel=true;
   }
-  drops.push({x:px,y:py,vy:2.2,type,spawn:performance.now(),dead:false});
+  // Extras sind 48 px breit: am Rand ganz ins Feld rücken, damit nichts abgeschnitten wird.
+  drops.push({x:Math.max(26,Math.min(W-26,px)),y:py,vy:2.2,type,spawn:performance.now(),dead:false});
   return true;
 }
 function showRewardFlash(type){
@@ -2218,7 +2306,7 @@ function triggerShockwave(){
   const targetY=targets.length ? (Math.min(...targets.map(br=>br.y))+Math.max(...targets.map(br=>br.y+br.h)))/2 : Math.max(70,H*.72);
   const cx=W/2;
   shockwavePending={rows:bottomRows,targetY,delay:52};
-  shockShake=22;
+  shockShake=22; vibrate(60);
   shockwaveClouds=[];
   // Mehrere weiche, unscharfe Wolkenkörper schiessen die gesamte Strecke bis zu den oberen Reihen.
   const startY=paddle.y+20;
@@ -2698,16 +2786,23 @@ function update(dt){
  if(timers.laser<=0) laserCooldown=0;
  let arr=[ball,...extra],keep=[];
  for(const b of arr){
-   if(!moveBall(b,dt)){
-     const beforeX=b.x, beforeY=b.y;
+   // In Teilschritten von höchstens ca. 8 px bewegen, damit der Ball nie durch Schläger oder Steine springt.
+   const steps=Math.max(1,Math.min(6,Math.ceil(Math.hypot(b.vx,b.vy)*dt/8)));
+   let lost=false;
+   for(let i=0;i<steps;i++){
+     if(moveBall(b,dt/steps)){lost=true;break;}
      hit(b);
+     if(b.caught)break;
+   }
+   if(!lost){
      breakBallLoop(b);
      keep.push(b);
    }
  }
  if(!keep.length){
    lives--;
-   if(lives<=0){
+   vibrate(lives<=1?[120,80,260]:200);
+  if(lives<=0){
      sfx('gameover');
      playing=false;
      waiting=true;
@@ -2800,7 +2895,7 @@ function update(dt){
    const overPaddle = p.x >= paddle.x-18 && p.x <= paddle.x+paddle.w+18;
    if(!p.dead && underOrAtPaddle && overPaddle){
      const pickedType=p.type;
-     apply(pickedType);
+     apply(pickedType); showExtraToast(pickedType);
      p.dead=true;
      burst(p.x,p.y,pickedType==='barrier'?'#ff3030':'#fff',pickedType==='barrier'?28:18);
    }
@@ -2808,7 +2903,7 @@ function update(dt){
    if(p.y>H+30)p.dead=true;
  }
  drops=drops.filter(p=>!p.dead);
- if(bricks.filter(b=>!b.indestructible).every(b=>!b.alive)){
+ if(bricks.filter(b=>!b.indestructible&&b.alive).every(b=>bricks.some(q=>q.alive&&q.indestructible&&Math.abs(q.x-b.x)<2&&Math.abs(q.y-b.y)<2))){
 
    playing=false;
    setPlayingMode(false);
@@ -2828,7 +2923,7 @@ function update(dt){
 }
 function draw(){
  x.clearRect(0,0,W,H);
- if(shockShake>0){ x.save(); const amp=shockShake*.55; x.translate((Math.random()-.5)*amp,(Math.random()-.5)*amp); }
+ if(shockShake>0){ x.save(); const amp=settings.shake?shockShake*.55:0; x.translate((Math.random()-.5)*amp,(Math.random()-.5)*amp); }
   // Retro-Spielhalle: schwarzer Grund, Regenbogen-Mauer mit Pixelkanten.
   x.fillStyle='#000';x.fillRect(0,0,W,H);
   const RETRO=['#ff2d55','#ff9500','#ffd60a','#34c759','#0a84ff','#bf5af2'];
@@ -3138,26 +3233,82 @@ function loop(t){
  }
  requestAnimationFrame(loop);
 }
+function confirmArm(btn){
+  // Erster Tipp fragt nach, zweiter Tipp (innerhalb 3 s) führt aus.
+  if(btn.dataset.armed){delete btn.dataset.armed;btn.classList.remove('armed');btn.textContent=btn.dataset.label;clearTimeout(btn._armT);return true;}
+  btn.dataset.label=btn.textContent;btn.dataset.armed='1';btn.classList.add('armed');btn.textContent='WIRKLICH? NOCHMAL TIPPEN';
+  btn._armT=setTimeout(()=>{delete btn.dataset.armed;btn.classList.remove('armed');btn.textContent=btn.dataset.label;},3000);
+  return false;
+}
+function showTab(name){
+  for(const t of menuEl.querySelectorAll('.tab')) t.classList.toggle('sel',t.dataset.tab===name);
+  for(const p of menuEl.querySelectorAll('.tabpanel')) p.classList.toggle('hidden',p.id!=='tab-'+name);
+}
+function syncMenu(){
+  const left=bricks.filter(b=>b.alive&&!b.indestructible).length;
+  const done=Math.max(0,Math.min(1,1-left/Math.max(1,levelTotal)));
+  document.getElementById('menuInfo').innerHTML='LEVEL <b>'+level+'</b> · NOCH <b>'+left+'</b> STEINE · LEBEN <b>'+Math.max(0,lives)+'</b>';
+  document.getElementById('menuBar').style.width=Math.round(done*100)+'%';
+  const si=Math.max(0,speedLevels.indexOf(speedMultiplier));
+  for(const c of menuEl.querySelectorAll('.chip')) c.classList.toggle('sel',Number(c.dataset.speed)===si);
+  for(const t of menuEl.querySelectorAll('.tg')) t.classList.toggle('on',!!settings[t.dataset.set]);
+  soundBtn.textContent=(settings.music||settings.sfx)?'🔊':'🔇';
+  soundBtn.setAttribute('aria-label',(settings.music||settings.sfx)?'Ton aus':'Ton an');
+}
 function openMenu(){
   paused=true;
-  menuEl.querySelector('h2').textContent = lives<=0 ? 'GAME OVER' : (playing ? 'PAUSE' : 'MENÜ');
-  resumeBtn.classList.toggle('hidden', lives<=0);
-  start.textContent = 'NEUSTART';
-  start.classList.toggle('main', lives<=0);
-  hud();
+  const over=lives<=0;
+  menuEl.querySelector('h2').textContent = over ? 'GAME OVER' : (playing ? 'PAUSE' : 'MENÜ');
+  resumeBtn.classList.toggle('hidden', over);
+  resumeBtn.textContent = playing ? '▶ WEITER' : '▶ SPIELEN';
+  restartLevelBtn.classList.toggle('hidden', over);
+  start.textContent = over ? '▶ NEUES SPIEL' : 'NEUES SPIEL AB LEVEL 1';
+  start.classList.toggle('main', over); start.classList.toggle('big', over);
+  start.classList.toggle('danger', !over); start.classList.toggle('subtle', !over);
+  showTab('spiel');
+  hud(); syncMenu();
   menuEl.classList.remove('hidden');
+}
+function restartLevel(){
+  extra=[];
+  level=Math.max(0,level-1);
+  levelComplete=false;
+  nextLevel();
+}
+let toastT=null;
+function showExtraToast(t){
+  const hints={points:'+500 PUNKTE',multi:'MEHR BÄLLE IM SPIEL',wide:'BREITERER SCHLÄGER',laser:'TIPPE ZUM SCHIESSEN',catch:'BALL KLEBT · TIPPE ZUM ABSCHIESSEN',slow:'DER BALL WIRD LANGSAMER',random:'ÜBERRASCHUNG!',bomb:'SPRENGT STEINE RINGSUM',barrier:'SCHUTZLINIE FÄNGT DEN BALL',pierce:'BALL FLIEGT DURCH STEINE',shockwave:'DRUCKWELLE VON UNTEN',life:'+1 LEBEN'};
+  // Erklärung nur die ersten 3 Male pro Extra, danach nur noch der Name.
+  let seen={};try{seen=JSON.parse(localStorage.getItem('neonBreakerSeenExtras')||'{}')}catch(e){}
+  seen[t]=(seen[t]||0)+1;try{localStorage.setItem('neonBreakerSeenExtras',JSON.stringify(seen))}catch(e){}
+  const el=document.getElementById('toast');
+  document.getElementById('toastTitle').textContent=(t==='life'?'EXTRA-LEBEN':rewardLabel(t))+'!';
+  document.getElementById('toastText').textContent=seen[t]<=3?(hints[t]||''):'';
+  const col=t==='life'?'#ff3157':(dropColor(t)||'#ffd60a');
+  el.style.borderColor=col;el.style.color=col;
+  el.classList.add('hidden');void el.offsetWidth;el.classList.remove('hidden');
+  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.add('hidden'),seen[t]<=3?1800:900);
+  vibrate(25);
 }
 function closeMenu(){
   paused=false;
   last=performance.now();
   menuEl.classList.add('hidden');
 }
-for(const b of [menuBtn,resumeBtn,hsBtn,start,shuffleBtn]) b.addEventListener('pointerdown',e=>e.stopPropagation());
+const soundBtn=document.getElementById('soundBtn'),restartLevelBtn=document.getElementById('restartLevelBtn');
+{const _lb=levelBuild;levelBuild=function(){_lb();levelTotal=Math.max(1,bricks.filter(b=>b.alive&&!b.indestructible).length);};}
+for(const b of [menuBtn,resumeBtn,hsBtn,start,soundBtn,restartLevelBtn,...menuEl.querySelectorAll('.tab,.chip,.tg')]) b.addEventListener('pointerdown',e=>e.stopPropagation());
+for(const t of menuEl.querySelectorAll('.tab')) t.addEventListener('click',e=>{e.preventDefault();showTab(t.dataset.tab);});
+for(const c of menuEl.querySelectorAll('.chip')) c.addEventListener('click',e=>{e.preventDefault();speedSlider.value=c.dataset.speed;setGameSpeedFromSlider();syncMenu();});
+function applySound(){initAudio();if(settings.music){if(playing)startArcadeBGM();}else stopArcadeBGM();if(!settings.sfx){try{stopLaserHum();stopBarrierHum();stopPierceHum();stopPierceHiss();}catch(e){}}saveSettings();syncMenu();}
+for(const t of menuEl.querySelectorAll('.tg')) t.addEventListener('click',e=>{e.preventDefault();const k=t.dataset.set;settings[k]=!settings[k];if(k==='vibra'&&settings.vibra)vibrate(40);if(k==='music'||k==='sfx')applySound();else{saveSettings();syncMenu();}});
+soundBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const on=!(settings.music||settings.sfx);settings.music=on;settings.sfx=on;applySound();});
+restartLevelBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(!confirmArm(restartLevelBtn))return;closeMenu();restartLevel();});
+syncMenu();
 menuBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation(); if(menuEl.classList.contains('hidden')) openMenu(); else closeMenu();});
 resumeBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();closeMenu();});
 hsBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();showHighscores();});
-start.addEventListener('click',()=>closeMenu());
-shuffleBtn.addEventListener('click',()=>closeMenu());
+start.addEventListener('click',()=>{if(!start.dataset.armed)closeMenu();});
 document.addEventListener('visibilitychange',()=>{ if(document.hidden && playing && !waiting && lives>0 && !levelComplete) openMenu(); });
 fitGameToViewport();init();resize();requestAnimationFrame(loop);
 // Kein Service Worker: Die Testdatei läuft bewusst als eigenständige Download-Datei.
