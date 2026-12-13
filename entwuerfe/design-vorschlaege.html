@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Neon Breaker – Design-Vorschläge</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#14161c;font-family:Inter,system-ui,"Segoe UI",sans-serif;color:#e9edf5;padding:28px 30px}
+h1{font-size:26px;font-weight:800;margin-bottom:4px}
+.sub{color:#9aa3b5;font-size:15px;margin-bottom:22px}
+.row{display:flex;gap:34px;align-items:flex-start}
+.col{width:375px}
+.label{margin-top:14px}
+.label b{font-size:19px;display:block;margin-bottom:4px}
+.label span{color:#a9b2c3;font-size:14px;line-height:1.45;display:block}
+.phone{width:375px;height:812px;border-radius:44px;overflow:hidden;position:relative;box-shadow:0 0 0 10px #000,0 0 0 11px #333,0 20px 50px #0008}
+.field{position:absolute;overflow:hidden}
+.brick{position:absolute}
+.ball{position:absolute;border-radius:50%}
+.paddle{position:absolute}
+.path{position:absolute;border-left:2px dashed;opacity:.35}
+
+/* ---------- A: Neon kompakt ---------- */
+.a{background:radial-gradient(circle at 50% 0%,#0d1d48,#02040b 60%)}
+.a .hud{position:absolute;top:44px;left:14px;right:14px;height:40px;display:flex;align-items:center;justify-content:space-between}
+.a .logo{font-weight:950;font-style:italic;font-size:19px;line-height:.85;letter-spacing:-.03em}
+.a .logo i{color:#ff3fb9;text-shadow:0 0 12px #ff3fb988;display:block}
+.a .logo em{color:#51e9ff;font-style:normal;font-size:19px;text-shadow:0 0 12px #51e9ff88}
+.a .pill{display:flex;gap:14px;font-size:13px;color:#8ea6d5;align-items:center}
+.a .pill b{color:#fff;font-size:17px;margin-left:3px}
+.a .hearts{color:#ff3f7f;font-size:15px;letter-spacing:2px;text-shadow:0 0 8px #ff3f7f}
+.a .pause{width:34px;height:34px;border-radius:50%;border:1px solid #1d5fbf;display:grid;place-items:center;color:#bff7ff;font-size:13px}
+.a .field{top:92px;left:8px;right:8px;bottom:24px;border:1px solid #1670e7;border-radius:22px;background:#030a19;box-shadow:0 0 24px #0b54a855 inset;
+  background-image:linear-gradient(#0d2a5522 1px,transparent 1px),linear-gradient(90deg,#0d2a5522 1px,transparent 1px);background-size:24px 24px}
+.a .brick{border-radius:4px}
+.a .ball{background:#fff;box-shadow:0 0 12px #fff,0 0 24px #51e9ff}
+.a .paddle{background:#34e8ff;border-radius:8px;box-shadow:0 0 18px #34e8ff}
+.a .chips{position:absolute;bottom:10px;left:10px;display:flex;gap:6px}
+.a .chip{font-size:11px;font-weight:800;padding:4px 8px;border-radius:9px;border:1px solid}
+
+/* ---------- B: Retro Arcade ---------- */
+.b{background:#050505;font-family:"Consolas","Courier New",monospace}
+.b .hud{position:absolute;top:46px;left:18px;right:18px;display:flex;justify-content:space-between;font-weight:700;font-size:13px;letter-spacing:.12em}
+.b .hud div span{display:block;color:#ff2d55}
+.b .hud div b{display:block;color:#fff;font-size:18px;margin-top:2px}
+.b .field{top:96px;left:12px;right:12px;bottom:34px;border:3px solid #e6e6e6;border-bottom:none;background:#000}
+.b .brick{border-radius:0;box-shadow:inset -3px -3px 0 #0006,inset 3px 3px 0 #fff4}
+.b .ball{border-radius:0;background:#fff}
+.b .paddle{background:#e6e6e6;box-shadow:inset 0 -3px 0 #888}
+.b .scan{position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0005 2px 3px);pointer-events:none;z-index:5}
+.b .vign{position:absolute;inset:0;background:radial-gradient(ellipse at center,#0000 60%,#000a 100%);pointer-events:none;z-index:6}
+.b .foot{position:absolute;bottom:8px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.14em;color:#ffd60a;font-weight:700}
+.b .lives{display:flex;gap:6px}.b .lives i{width:22px;height:6px;background:#e6e6e6;display:block}
+
+/* ---------- C: Glas & Pastell ---------- */
+.c{background:linear-gradient(160deg,#2b1055 0%,#1a1446 45%,#0c1e3e 100%)}
+.c .blob1{position:absolute;width:300px;height:300px;border-radius:50%;background:#ff6ec7;filter:blur(90px);opacity:.35;top:-60px;left:-80px}
+.c .blob2{position:absolute;width:280px;height:280px;border-radius:50%;background:#4fc3ff;filter:blur(90px);opacity:.3;bottom:40px;right:-90px}
+.c .hud{position:absolute;top:46px;left:14px;right:14px;height:46px;border-radius:23px;background:#ffffff14;border:1px solid #ffffff26;backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:13px;color:#d6d0f5}
+.c .hud b{color:#fff;font-size:18px;margin-left:4px}
+.c .hud .lv{background:#ffffff1f;border-radius:12px;padding:3px 10px;font-weight:700;color:#fff}
+.c .field{top:104px;left:0;right:0;bottom:0}
+.c .brick{border-radius:999px}
+.c .ball{background:radial-gradient(circle at 35% 35%,#fff,#ffd6f2 60%,#ff8ad8);box-shadow:0 0 16px #ff8ad8aa}
+.c .paddle{border-radius:999px;background:linear-gradient(90deg,#7cf3ff,#a78bff,#ff8ad8);box-shadow:0 6px 20px #a78bff88}
+.c .power{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+.c .power div{font-size:12px;color:#fff;padding:6px 12px;border-radius:14px;background:#ffffff1c;border:1px solid #ffffff30;backdrop-filter:blur(10px);font-weight:600}
+.c .drop{position:absolute;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#2b1055;background:#ffe36e;box-shadow:0 0 14px #ffe36e}
+</style>
+</head>
+<body>
+<h1>Neon Breaker – drei Design-Vorschläge</h1>
+<div class="sub">Alle drei: Steine beginnen gleich unter der Anzeige, Spielfeld bis fast an den unteren Rand, keine Knöpfe unter dem Spielfeld. Der Ball ist so viel schneller oben.</div>
+<div class="row">
+  <div class="col">
+    <div class="phone a" id="A">
+      <div class="hud">
+        <div class="logo"><i>NEON</i><em>BREAKER</em></div>
+        <div class="pill">Punkte<b>004250</b></div>
+        <div class="pill">Level<b>3</b></div>
+        <div class="hearts">♥♥♥</div>
+        <div class="pause">❚❚</div>
+      </div>
+      <div class="field"></div>
+    </div>
+    <div class="label"><b>A · Neon kompakt</b><span>Dein jetziger Stil, aufgeräumt: Anzeige in einer Zeile, grössere Steine dicht oben, Schläger ganz unten. Aktive Extras klein unten links, Erklärung der Extras im Pausenmenü.</span></div>
+  </div>
+  <div class="col">
+    <div class="phone b" id="B">
+      <div class="hud">
+        <div><span>1UP</span><b>004250</b></div>
+        <div style="text-align:center"><span>LEVEL</span><b>03</b></div>
+        <div style="text-align:right"><span>HI-SCORE</span><b>012500</b></div>
+      </div>
+      <div class="field"></div>
+      <div class="foot"><div class="lives"><i></i><i></i><i></i></div><div>❚❚ PAUSE</div></div>
+      <div class="scan"></div><div class="vign"></div>
+    </div>
+    <div class="label"><b>B · Retro-Spielhalle</b><span>Wie ein Automat aus den 80ern: Pixel-Ball, durchgehende Mauer in Regenbogenreihen, Röhrenbildschirm-Linien. Leben als kleine Schläger unten.</span></div>
+  </div>
+  <div class="col">
+    <div class="phone c" id="C">
+      <div class="blob1"></div><div class="blob2"></div>
+      <div class="hud"><div>Punkte<b>4 250</b></div><div class="lv">Level 3</div><div style="color:#ff8ad8;font-size:16px">♥ ♥ ♥</div></div>
+      <div class="field"></div>
+      <div class="power"><div>⚡ Laser 6 s</div><div>⇔ Breit 9 s</div></div>
+    </div>
+    <div class="label"><b>C · Glas &amp; Pastell</b><span>Modern und weich: runde Pillen-Steine mit Farbverlauf, Anzeige als Glas-Leiste, sanft leuchtender Hintergrund. Aktive Extras als kleine Glas-Schilder mit Restzeit.</span></div>
+  </div>
+</div>
+<script>
+function el(p,c,s){const d=document.createElement('div');d.className=c;Object.assign(d.style,s);p.appendChild(d);return d}
+const px=v=>v+'px';
+
+/* A */
+(function(){
+  const f=document.querySelector('#A .field');const W=357,H=696;
+  const cols=11,gap=4,side=10,bw=(W-side*2-gap*(cols-1))/cols,bh=15,top=18;
+  const pal=['#ff3fb9','#ff3fb9','#b45cff','#b45cff','#3f8cff','#3f8cff','#51e9ff','#51e9ff','#ffd23f'];
+  const icons={'2,3':'×2','4,7':'★','6,1':'W','7,9':'L'};
+  for(let r=0;r<9;r++)for(let c=0;c<cols;c++){
+    if((r===8)&&(c%3===1))continue;
+    if(r===5&&(c===4||c===5))continue;
+    const col=pal[r];const k=r+','+c;
+    const b=el(f,'brick',{left:px(side+c*(bw+gap)),top:px(top+r*(bh+gap)),width:px(bw),height:px(bh),background:icons[k]?'#0b1a33':col,boxShadow:'0 0 8px '+col+'88',border:icons[k]?'1px solid '+col:'none',color:col,fontSize:'10px',fontWeight:'900',display:'grid',placeItems:'center'});
+    if(icons[k])b.textContent=icons[k];
+  }
+  el(f,'path',{left:px(200),top:px(200),height:px(420),borderColor:'#51e9ff'});
+  el(f,'ball',{left:px(194),top:px(520),width:px(13),height:px(13)});
+  el(f,'paddle',{left:px(140),top:px(640),width:px(110),height:px(12)});
+  const ch=el(f,'chips',{});
+  [['L 6s','#ff4f6d'],['W 9s','#ffd23f']].forEach(([t,c])=>{const d=el(ch,'chip',{color:c,borderColor:c,boxShadow:'0 0 8px '+c+'55'});d.textContent=t});
+})();
+
+/* B */
+(function(){
+  const f=document.querySelector('#B .field');const W=345,H=682;
+  const cols=12,gap=2,bw=(W-6-gap*(cols-1))/cols,bh=16,top=26;
+  const pal=['#ff2d55','#ff2d55','#ff9500','#ff9500','#ffd60a','#ffd60a','#34c759','#34c759','#0a84ff','#0a84ff'];
+  for(let r=0;r<10;r++)for(let c=0;c<cols;c++){
+    if(r>=8&&(c===0||c===11))continue;
+    el(f,'brick',{left:px(c*(bw+gap)),top:px(top+r*(bh+gap)),width:px(bw),height:px(bh),background:pal[r]});
+  }
+  el(f,'path',{left:px(176),top:px(212),height:px(410),borderColor:'#fff'});
+  el(f,'ball',{left:px(170),top:px(470),width:px(10),height:px(10)});
+  el(f,'paddle',{left:px(130),top:px(640),width:px(84),height:px(12)});
+})();
+
+/* C */
+(function(){
+  const f=document.querySelector('#C .field');const W=375,H=708;
+  const cols=8,gap=7,side=14,bw=(W-side*2-gap*(cols-1))/cols,bh=20,top=14;
+  const grads=[['#ff8ad8','#ff5fa2'],['#ffa98a','#ff7a8a'],['#ffe36e','#ffb36e'],['#8affc4','#4fe3a0'],['#7cf3ff','#4fb8ff'],['#a78bff','#7c6bff'],['#d7a8ff','#a78bff']];
+  for(let r=0;r<7;r++)for(let c=0;c<cols;c++){
+    if(r===6&&(c===0||c===7))continue;
+    if(r===3&&(c===3||c===4))continue;
+    const g=grads[r];
+    el(f,'brick',{left:px(side+c*(bw+gap)),top:px(top+r*(bh+gap)),width:px(bw),height:px(bh),background:'linear-gradient(180deg,'+g[0]+','+g[1]+')',boxShadow:'0 4px 12px '+g[1]+'55, inset 0 2px 0 #fff6'});
+  }
+  const d=el(f,'drop',{left:px(250),top:px(330)});d.textContent='W';
+  el(f,'path',{left:px(188),top:px(200),height:px(420),borderColor:'#fff'});
+  el(f,'ball',{left:px(181),top:px(500),width:px(15),height:px(15)});
+  el(f,'paddle',{left:px(130),top:px(626),width:px(116),height:px(14)});
+})();
+</script>
+</body>
+</html>
