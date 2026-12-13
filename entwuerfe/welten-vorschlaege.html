@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Welten – Vorschläge</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1a1a1a;font-family:Consolas,monospace;color:#fff;padding:22px;width:1240px}
+h1{font-size:20px;letter-spacing:.15em;color:#ffd60a;margin-bottom:4px}
+.sub{font-size:12px;color:#aaa;margin-bottom:18px;font-family:system-ui,sans-serif}
+.row{display:flex;gap:26px}
+.col{width:380px}
+.lab{font-size:15px;font-weight:700;letter-spacing:.12em;margin-bottom:4px}
+.desc{font-size:12px;color:#bbb;font-family:system-ui,sans-serif;line-height:1.45;height:52px}
+.phone{width:380px;height:740px;background:#000;border:3px solid #444;border-radius:26px;padding:14px 14px;position:relative;overflow:hidden}
+.top{display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:.08em}
+.top b{display:block;color:#fff;font-size:15px;margin-top:2px}
+.r{color:#ff2d55}
+.crt{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffffff07 0 1px,transparent 1px 3px);pointer-events:none}
+.ttl{text-align:center;color:#ffd60a;font-size:17px;letter-spacing:.3em;font-weight:700;margin:14px 0 4px}
+.tot{text-align:center;font-size:11px;color:#aaa;letter-spacing:.1em;margin-bottom:12px}
+.tot b{color:#ffd60a}
+.star{color:#ffd60a}.st0{color:#333}
+/* A: Pfad */
+.path{position:relative;height:560px}
+.node{position:absolute;width:46px;height:46px;border:3px solid;display:grid;place-items:center;font-weight:700;font-size:15px;background:#000}
+.node small{position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);font-size:10px;white-space:nowrap;letter-spacing:1px}
+.node.lock{border-color:#333;color:#444}
+.node.cur{box-shadow:0 0 0 4px #000,0 0 0 7px #ffd60a;animation:none}
+.node.boss{width:64px;height:58px;font-size:22px}
+.dot{position:absolute;width:6px;height:6px;background:#555}
+.banner{position:absolute;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.2em;padding:5px;border:2px solid;font-weight:700}
+.btn{position:absolute;left:14px;right:14px;bottom:14px;border:3px solid #ffd60a;color:#ffd60a;text-align:center;padding:12px;font-weight:700;letter-spacing:.2em;font-size:15px}
+/* B: Welten-Liste */
+.world{border:3px solid;padding:9px 10px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.world .n{font-size:22px;font-weight:700;width:30px;text-align:center}
+.world .t{flex:1;font-size:12px;font-weight:700;letter-spacing:.1em}
+.world .t small{display:block;font-size:10px;color:#999;letter-spacing:.05em;margin-top:3px;font-weight:400}
+.world .p{font-size:11px;text-align:right}
+.bar{height:5px;background:#222;margin-top:5px}.bar i{display:block;height:100%}
+.world.lock{border-color:#333;color:#555}
+/* C: Raster */
+.tabs{display:flex;gap:4px;margin-bottom:12px;overflow:hidden}
+.tabs span{flex:none;width:30px;height:30px;border:2px solid #333;color:#555;display:grid;place-items:center;font-size:12px;font-weight:700}
+.tabs span.sel{background:#ff9500;border-color:#ff9500;color:#000}
+.tabs span.done{border-color:#ff2d55;color:#ff2d55}
+.wname{text-align:center;font-size:20px;font-weight:700;letter-spacing:.25em;color:#ff9500}
+.wsub{text-align:center;font-size:10px;color:#999;letter-spacing:.1em;margin:4px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cell{border:3px solid #ff9500;height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.cell b{font-size:22px}
+.cell .s{font-size:13px;letter-spacing:2px}
+.cell.lock{border-color:#333;color:#444}
+.cell.cur{background:#ff9500;color:#000}.cell.cur .s{color:#000}
+.cell.special{border-style:dashed}
+.cell.boss{grid-column:1/-1;height:70px;flex-direction:row;gap:14px;border-color:#ff2d55;color:#ff2d55}
+.legend2{font-size:10px;color:#888;margin-top:12px;text-align:center;letter-spacing:.06em}
+.gate{position:absolute;left:14px;right:14px;bottom:70px;border:2px dashed #555;color:#888;font-size:11px;text-align:center;padding:8px;letter-spacing:.08em}
+</style></head><body>
+<h1>WELTEN &amp; STERNE – 3 VORSCHLÄGE</h1>
+<div class="sub">100 Levels = 10 Welten à 10. Level 5 jeder Welt = Sonderlevel, Level 10 = Boss. Sterne aus jedem Level öffnen die nächste Welt. Diese Seite erscheint beim Start und im Menü.</div>
+<div class="row">
+
+<!-- A -->
+<div class="col">
+<div class="lab">A · LEVEL-PFAD</div>
+<div class="desc">Ein Weg von unten nach oben, wie eine Schatzkarte. Man scrollt durch alle Welten. Sehr «spielig», braucht etwas mehr Platz.</div>
+<div class="phone">
+<div class="top"><span class="r">STERNE<b>★ 17</b></span><span class="r">WELT<b>02</b></span><span class="r">HI-SCORE<b>041250</b></span></div>
+<div class="path">
+<div class="banner" style="top:8px;border-color:#ff9500;color:#ff9500">WELT 2 · FEUERWERK</div>
+<div class="node boss lock" style="left:156px;top:48px">☠<small class="st0">BOSS</small></div>
+<div class="dot" style="left:150px;top:118px"></div><div class="dot" style="left:130px;top:128px"></div>
+<div class="node lock" style="left:70px;top:132px">19<small class="st0">★★★</small></div>
+<div class="node lock" style="left:200px;top:160px">18<small class="st0">★★★</small></div>
+<div class="node lock" style="left:270px;top:226px">17<small class="st0">★★★</small></div>
+<div class="node cur" style="left:170px;top:276px;border-color:#ffd60a;color:#ffd60a">16<small style="color:#ffd60a">▶ HIER</small></div>
+<div class="node" style="left:64px;top:320px;border-color:#ff9500;color:#ff9500;border-style:dashed">15<small><span class="star">★★</span><span class="st0">★</span></small></div>
+<div class="node" style="left:140px;top:386px;border-color:#ff9500;color:#ff9500">14<small class="star">★★★</small></div>
+<div class="node" style="left:250px;top:416px;border-color:#ff9500;color:#ff9500">13<small><span class="star">★</span><span class="st0">★★</span></small></div>
+<div class="banner" style="top:486px;border-color:#ff2d55;color:#ff2d55">WELT 1 · START ✓ 13/30 ★</div>
+<div class="node" style="left:156px;top:525px;border-color:#ff2d55;color:#ff2d55">10<small class="star">★★★</small></div>
+</div>
+<div class="btn">▶ LEVEL 16 SPIELEN</div>
+<div class="crt"></div></div></div>
+
+<!-- B -->
+<div class="col">
+<div class="lab">B · WELTEN-LISTE</div>
+<div class="desc">Zuerst die 10 Welten als Liste mit Fortschritt. Tippen auf eine Welt zeigt ihre 10 Levels. Übersichtlich, schnell zu bedienen.</div>
+<div class="phone">
+<div class="top"><span class="r">1UP<b>000000</b></span><span class="r">LEVEL<b>16</b></span><span class="r">HI-SCORE<b>041250</b></span></div>
+<div class="ttl">WELTEN</div>
+<div class="tot">GESAMT <b>★ 17</b> / 300</div>
+<div class="world" style="border-color:#ff2d55;color:#ff2d55"><div class="n">1</div><div class="t">START<small>10 / 10 Levels · Boss besiegt</small><div class="bar"><i style="width:100%;background:#ff2d55"></i></div></div><div class="p"><span class="star">★ 13</span>/30</div></div>
+<div class="world" style="border-color:#ff9500;color:#ff9500;box-shadow:0 0 0 2px #000,0 0 0 4px #ffd60a"><div class="n">2</div><div class="t">FEUERWERK<small>5 / 10 Levels · weiter bei 16</small><div class="bar"><i style="width:50%;background:#ff9500"></i></div></div><div class="p"><span class="star">★ 4</span>/30</div></div>
+<div class="world lock"><div class="n">3</div><div class="t">ZITRONE<small>🔒 braucht ★ 25</small></div><div class="p">0/30</div></div>
+<div class="world lock"><div class="n">4</div><div class="t">DSCHUNGEL<small>🔒 braucht ★ 45</small></div><div class="p">0/30</div></div>
+<div class="world lock"><div class="n">5</div><div class="t">OZEAN<small>🔒 braucht ★ 65</small></div><div class="p">0/30</div></div>
+<div class="world lock"><div class="n">6</div><div class="t">GALAXIE<small>🔒 braucht ★ 85</small></div><div class="p">0/30</div></div>
+<div class="world lock" style="opacity:.6"><div class="n">7</div><div class="t">… BIS WELT 10</div><div class="p"></div></div>
+<div class="btn">▶ WEITER: LEVEL 16</div>
+<div class="crt"></div></div></div>
+
+<!-- C -->
+<div class="col">
+<div class="lab">C · WELT MIT LEVEL-RASTER</div>
+<div class="desc">Oben die Welten als Nummern zum Wechseln, darunter die 10 Levels der Welt als Kacheln mit Sternen. Kompakt, alles auf einen Blick.</div>
+<div class="phone">
+<div class="top"><span class="r">STERNE<b>★ 17</b></span><span class="r">WELT<b>02</b></span><span class="r">HI-SCORE<b>041250</b></span></div>
+<div class="ttl" style="margin-top:12px"></div>
+<div class="tabs"><span class="done">1</span><span class="sel">2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+<div class="wname">FEUERWERK</div>
+<div class="wsub">WELT 2 · ★ 4 / 30 · NEU: STEINE MIT 2 TREFFERN</div>
+<div class="grid">
+<div class="cell"><b>11</b><span class="s star">★★★</span></div>
+<div class="cell"><b>12</b><span class="s"><span class="star">★★</span><span class="st0">★</span></span></div>
+<div class="cell"><b>13</b><span class="s"><span class="star">★</span><span class="st0">★★</span></span></div>
+<div class="cell"><b>14</b><span class="s star">★★★</span></div>
+<div class="cell special"><b>15</b><span class="s" style="font-size:10px;letter-spacing:.1em">BONUS</span></div>
+<div class="cell cur"><b>16</b><span class="s">▶</span></div>
+<div class="cell lock"><b>17</b><span class="s">🔒</span></div>
+<div class="cell lock"><b>18</b><span class="s">🔒</span></div>
+<div class="cell lock"><b>19</b><span class="s">🔒</span></div>
+<div class="cell boss lock" style="border-color:#552;color:#664"><b style="font-size:26px">☠</b><span style="font-size:13px;letter-spacing:.2em;font-weight:700">LEVEL 20 · BOSS</span></div>
+</div>
+<div class="legend2">GESTRICHELT = BONUS-LEVEL · ☠ = BOSS</div>
+<div class="btn">▶ LEVEL 16 SPIELEN</div>
+<div class="crt"></div></div></div>
+
+</div></body></html>
