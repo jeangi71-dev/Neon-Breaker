@@ -83,6 +83,7 @@ public class MainActivity extends Activity {
         web.evaluateJavascript(
             "(function(){try{" +
             "if(!highscorePanel.classList.contains('hidden')){hideHighscores();return 'stay';}" +
+            "if(!document.getElementById('worlds').classList.contains('hidden')&&worldsFromMenu){closeWorlds();openMenu();return 'stay';}" +
             "if(menuEl.classList.contains('hidden')&&playing&&lives>0){openMenu();return 'stay';}" +
             "}catch(e){}return 'exit';})()",
             v -> { if (v == null || !v.contains("stay")) finish(); });

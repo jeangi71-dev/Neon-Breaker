@@ -82,6 +82,30 @@ canvas{display:block;width:100%;height:var(--game-h,600px);touch-action:none;bac
 #toast small:empty{display:none}
 @keyframes toastIn{from{transform:translateX(-50%) scale(.6)}}
 
+/* Welten-Karte */
+#worlds{position:absolute;inset:0;z-index:70;background:#000;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 12px 12px;overflow-y:auto}
+#worlds.hidden{display:none}
+.wtabs{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;width:100%;max-width:340px}
+.wtab{aspect-ratio:1;background:#000;border:2px solid #333;color:#555;font-size:11px;font-weight:700;padding:0}
+.wtab.open{border-color:var(--wc);color:var(--wc)}
+.wtab.sel{background:var(--wc);border-color:var(--wc);color:#000}
+.wname{font-size:21px;font-weight:700;letter-spacing:.25em;margin-top:4px;text-align:center}
+.wsub{font-size:10px;color:#999;letter-spacing:.1em;text-align:center}
+.wsub b{color:#ffd60a}
+.wnote{font-size:11px;color:#ffd60a;border:2px dashed #ffd60a;padding:7px 9px;text-align:center;line-height:1.5;letter-spacing:.05em;max-width:340px}
+.wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:340px}
+.wcell{background:#000;border:3px solid var(--wc);color:#fff;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;font-family:inherit}
+.wcell b{font-size:20px;line-height:1}
+.wcell .s{font-size:12px;letter-spacing:2px;color:#ffd60a}.wcell .s i{font-style:normal;color:#333}
+.wcell.bonus{border-style:dashed}
+.wcell.boss{grid-column:1/-1;height:52px;flex-direction:row;gap:12px;border-color:#ff2d55}
+.wcell.boss b{font-size:22px;color:#ff2d55}
+.wcell.lock{border-color:#2a2a2a;color:#444}.wcell.lock .s{color:#444}.wcell.lock b{color:#444}
+.wcell.sel{background:var(--wc);color:#000}.wcell.sel .s,.wcell.sel .s i,.wcell.sel b{color:#000}
+.wlegend{font-size:9px;color:#777;letter-spacing:.05em;text-align:center}
+.wbtns{display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px;margin-top:auto;padding-top:4px}
+.wbtns .mbtn{max-width:none}
+
 /* Sterne am Levelende */
 #stars{position:absolute;left:0;right:0;top:44%;z-index:25;text-align:center;pointer-events:none}
 #stars .srow{display:flex;justify-content:center;gap:14px}
@@ -156,6 +180,7 @@ canvas{display:block;width:100%;height:var(--game-h,600px);touch-action:none;bac
           <button type="button" class="chip" data-speed="3">WILD<br>×1,7</button>
           <button type="button" class="chip" data-speed="4">TURBO<br>×2</button>
         </div>
+        <button id="mapBtn" class="mbtn" type="button">▦ WELTEN &amp; LEVELS</button>
         <button id="hsBtn" class="mbtn" type="button">🏆 HIGHSCORES</button>
         <button id="restartLevelBtn" class="mbtn danger" type="button">↺ LEVEL NEU STARTEN</button>
         <button id="start" class="mbtn danger subtle" type="button">NEUES SPIEL AB LEVEL 1</button>
@@ -196,6 +221,18 @@ canvas{display:block;width:100%;height:var(--game-h,600px);touch-action:none;bac
           <div class="pu orange"><div class="icon">●</div><small>BOMBEN<br>BLOCK</small></div>
           <div class="pu gold"><div class="icon">↯</div><small>DURCH-<br>BRUCH</small></div>
         </div>
+      </div>
+    </div>
+    <div id="worlds" class="hidden">
+      <div class="wtabs" id="wTabs"></div>
+      <div class="wname" id="wName">START</div>
+      <div class="wsub" id="wSub"></div>
+      <div class="wnote hidden" id="wNote"></div>
+      <div class="wgrid" id="wGrid"></div>
+      <div class="wlegend">GESTRICHELT = BONUS · DOPPELTE PUNKTE &nbsp;·&nbsp; ☠ = BOSS · +1 LEBEN</div>
+      <div class="wbtns">
+        <button id="wPlay" class="mbtn main big" type="button">▶ LEVEL 1 SPIELEN</button>
+        <button id="wBack" class="mbtn subtle" type="button">← ZURÜCK</button>
       </div>
     </div>
     <div id="stars" class="hidden" aria-live="polite"><div class="srow"><i>★</i><i>★</i><i>★</i></div><small id="starsText"></small></div>
@@ -1795,7 +1832,7 @@ function ensureStartMessageState(){
 function currentSpeed(){return Math.min(15.75,9.75+(level-1)*0.06)}
 function speedRamp(){ return Math.min(1.25,1 + Math.floor(gameTime/1200)*0.025); } // alle ~20 s +2,5%, sanft bis max. +25%
 function effectiveSpeed(){ return currentSpeed()*speedRamp()*speedMultiplier*(timers.slow>0?.62:1); }
-function addPoints(base){ score += Math.round(base*speedMultiplier*comboMult()); }
+function addPoints(base){ score += Math.round(base*speedMultiplier*comboMult()*(level%10===5?2:1)); }
 function showScorePopup(px,py,base){ const pts=Math.round(base*speedMultiplier); scorePopups.push({x:px,y:py,vy:-0.9,life:42,maxLife:42,text:'+'+pts}); }
 function syncBallSpeed(b){
   if(!b || b.caught) return;
@@ -3396,6 +3433,7 @@ function celebrateLevel(){
   el.classList.remove('hidden');
   st.forEach((i,k)=>setTimeout(()=>{i.classList.add('show');if(k<n){i.classList.add('got');if(settings.sfx&&audioCtx)tone([659,784,1047][k],.14,'square',.32,60);}},350+k*320));
   vibrate([30,60,30,60,60]);
+  if(level%10===0&&lives>0){lives=Math.min(lives+1,6);hud();document.getElementById('starsText').textContent='BOSS BESIEGT! +1 LEBEN';}
   // Pixel-Feuerwerk
   if(fxOn()){
     const cols=['#ff2d55','#ff9500','#ffd60a','#34c759','#0a84ff','#bf5af2','#ffffff'];
@@ -3473,13 +3511,102 @@ function showExtraToast(t){
   clearTimeout(toastT);toastT=setTimeout(()=>el.classList.add('hidden'),seen[t]<=3?1800:900);
   vibrate(25);
 }
+/* ===== Welten & Sterne ===== */
+const WORLD_NAMES=['START','FEUERWERK','ZITRONE','DSCHUNGEL','OZEAN','GALAXIE','VULKAN','EISZEIT','NEONSTADT','FINALE'];
+const WORLD_COLORS=['#ff2d55','#ff9500','#ffd60a','#34c759','#0a84ff','#bf5af2','#ff6b35','#5ac8fa','#ff2dd1','#ffffff'];
+const WORLD_GATE=[0,12,26,40,55,70,85,100,115,130]; // Sterne, die man insgesamt für Welt 1..10 braucht
+let worldSel=1,levelSel=1,worldsFromMenu=false;
+function starData(){try{return JSON.parse(localStorage.getItem('neonBreakerStars')||'{}')}catch(e){return {}}}
+function totalStars(){const d=starData();let t=0;for(const k in d)t+=d[k]|0;return t;}
+function worldOpen(w){
+  if(w<=1)return true;
+  const d=starData();
+  return !!d[(w-1)*10] && totalStars()>=WORLD_GATE[w-1];
+}
+function levelOpen(L){
+  if(L<1||L>100)return false;
+  const w=Math.ceil(L/10);
+  if(!worldOpen(w))return false;
+  return L%10===1 || !!starData()[L-1];
+}
+function nextOpenLevel(){
+  const d=starData();
+  for(let L=1;L<=100;L++){ if(!d[L]&&levelOpen(L))return L; }
+  for(let L=100;L>=1;L--){ if(levelOpen(L))return L; }
+  return 1;
+}
+function applyLevelKind(){
+  if(level%10===5){
+    // Bonus-Level: keine unzerstörbaren Steine, alles mit einem Treffer, doppelte Punkte.
+    for(const b of bricks){ if(b.indestructible)b.alive=false; else b.hp=1; }
+  }else if(level%10===0){
+    // Boss-Level: alle Steine halten einen Treffer mehr aus.
+    for(const b of bricks){ if(b.alive&&!b.indestructible) b.hp=Math.min(3,(b.hp||1)+1); }
+  }
+}
+function renderWorlds(note){
+  const d=starData(),wc=WORLD_COLORS[worldSel-1];
+  const el=document.getElementById('worlds');
+  el.style.setProperty('--wc',wc);
+  const tabs=document.getElementById('wTabs');tabs.innerHTML='';
+  for(let w=1;w<=10;w++){
+    const t=document.createElement('button');t.type='button';
+    t.className='wtab'+(worldOpen(w)?' open':'')+(w===worldSel?' sel':'');
+    t.style.setProperty('--wc',WORLD_COLORS[w-1]);
+    t.textContent=worldOpen(w)?w:'🔒';
+    t.onclick=e=>{e.stopPropagation();worldSel=w;const first=(w-1)*10+1;levelSel=levelOpen(first)?first:levelSel;renderWorlds();};
+    tabs.appendChild(t);
+  }
+  let ws=0;for(let L=(worldSel-1)*10+1;L<=worldSel*10;L++)ws+=d[L]|0;
+  document.getElementById('wName').textContent=WORLD_NAMES[worldSel-1];
+  document.getElementById('wName').style.color=wc;
+  document.getElementById('wSub').innerHTML='WELT '+worldSel+' · <b>★ '+ws+'</b> / 30 · GESAMT <b>★ '+totalStars()+'</b>';
+  const nt=document.getElementById('wNote');
+  let msgTxt=note||'';
+  if(!msgTxt&&!worldOpen(worldSel)){
+    const need=WORLD_GATE[worldSel-1],have=totalStars();
+    msgTxt=!d[(worldSel-1)*10]?'🔒 ZUERST DEN BOSS VON WELT '+(worldSel-1)+' BESIEGEN':'🔒 DU BRAUCHST ★ '+need+' (NOCH '+(need-have)+'). SPIELE LEVELS NOCHMAL FÜR MEHR STERNE.';
+  }
+  nt.textContent=msgTxt;nt.classList.toggle('hidden',!msgTxt);
+  const g=document.getElementById('wGrid');g.innerHTML='';
+  for(let L=(worldSel-1)*10+1;L<=worldSel*10;L++){
+    const open=levelOpen(L),n=d[L]|0,cell=document.createElement('button');cell.type='button';
+    const kind=L%10===5?' bonus':(L%10===0?' boss':'');
+    cell.className='wcell'+kind+(open?'':' lock')+(L===levelSel&&open?' sel':'');
+    const stars=open?(n?'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>':(L%10===5?'BONUS':'▶')):'🔒';
+    cell.innerHTML=L%10===0?'<b>☠</b><span style="font-size:12px;letter-spacing:.2em;font-weight:700">LEVEL '+L+' · BOSS</span><span class="s">'+stars+'</span>':'<b>'+L+'</b><span class="s">'+stars+'</span>';
+    if(open) cell.onclick=e=>{e.stopPropagation();levelSel=L;renderWorlds();};
+    g.appendChild(cell);
+  }
+  const play=document.getElementById('wPlay');
+  play.textContent='▶ LEVEL '+levelSel+' SPIELEN';
+  delete play.dataset.armed;play.classList.remove('armed');
+  document.getElementById('wBack').classList.toggle('hidden',!worldsFromMenu);
+}
+function openWorlds(fromMenu,focusLevel,note){
+  paused=true;
+  worldsFromMenu=!!fromMenu;
+  levelSel=focusLevel&&levelOpen(focusLevel)?focusLevel:nextOpenLevel();
+  worldSel=Math.ceil((focusLevel||levelSel)/10);
+  menuEl.classList.add('hidden');
+  renderWorlds(note);
+  document.getElementById('worlds').classList.remove('hidden');
+}
+function closeWorlds(){document.getElementById('worlds').classList.add('hidden');}
+function startLevelAt(L){
+  closeWorlds();closeMenu();
+  init();
+  level=L-1;
+  _nextLevelRaw();
+  levelKindMsg();
+}
 function closeMenu(){
   paused=false;
   last=performance.now();
   menuEl.classList.add('hidden');
 }
 const soundBtn=document.getElementById('soundBtn'),restartLevelBtn=document.getElementById('restartLevelBtn');
-{const _lb=levelBuild;levelBuild=function(){_lb();levelTotal=Math.max(1,bricks.filter(b=>b.alive&&!b.indestructible).length);juiceReset();};}
+{const _lb=levelBuild;levelBuild=function(){_lb();applyLevelKind();levelTotal=Math.max(1,bricks.filter(b=>b.alive&&!b.indestructible).length);juiceReset();};}
 for(const b of [menuBtn,resumeBtn,hsBtn,start,soundBtn,restartLevelBtn,...menuEl.querySelectorAll('.tab,.chip,.tg')]) b.addEventListener('pointerdown',e=>e.stopPropagation());
 for(const t of menuEl.querySelectorAll('.tab')) t.addEventListener('click',e=>{e.preventDefault();showTab(t.dataset.tab);});
 for(const c of menuEl.querySelectorAll('.chip')) c.addEventListener('click',e=>{e.preventDefault();speedSlider.value=c.dataset.speed;setGameSpeedFromSlider();syncMenu();});
@@ -3488,12 +3615,39 @@ for(const t of menuEl.querySelectorAll('.tg')) t.addEventListener('click',e=>{e.
 soundBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const on=!(settings.music||settings.sfx);settings.music=on;settings.sfx=on;applySound();});
 restartLevelBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(!confirmArm(restartLevelBtn))return;closeMenu();restartLevel();});
 syncMenu();
+const _nextLevelRaw=nextLevel;
+nextLevel=function(){
+  // Nächste Welt noch zu? Dann die Welten-Karte zeigen statt weiterzuspielen.
+  if(level<100&&!levelOpen(level+1)){
+    openWorlds(false,level+1,'WELT '+Math.ceil((level+1)/10)+' IST NOCH ZU: DU BRAUCHST ★ '+WORLD_GATE[Math.ceil((level+1)/10)-1]+' (DU HAST '+totalStars()+'). HOL MEHR STERNE IN DEN LEVELS DAVOR!');
+    return;
+  }
+  _nextLevelRaw();
+  levelKindMsg();
+};
+function levelKindMsg(){
+  if(level%10===5) msg.textContent='LEVEL '+level+' · BONUS · DOPPELTE PUNKTE';
+  if(level%10===0) msg.textContent='LEVEL '+level+' · BOSS · HARTE STEINE';
+};
+{
+  const wPlay=document.getElementById('wPlay'),wBack=document.getElementById('wBack'),mapBtn=document.getElementById('mapBtn');
+  for(const b of [wPlay,wBack,mapBtn,document.getElementById('worlds')]) b.addEventListener('pointerdown',e=>e.stopPropagation());
+  wPlay.addEventListener('click',e=>{
+    e.preventDefault();e.stopPropagation();
+    // Läuft gerade ein Spiel? Dann nachfragen, weil Punkte und Leben neu beginnen.
+    if(worldsFromMenu&&playing&&lives>0&&!levelComplete&&!confirmArm(wPlay))return;
+    initAudio();
+    startLevelAt(levelSel);
+  });
+  wBack.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();closeWorlds();openMenu();});
+  mapBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openWorlds(true,level);});
+}
 menuBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation(); if(menuEl.classList.contains('hidden')) openMenu(); else closeMenu();});
 resumeBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();closeMenu();});
 hsBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();showHighscores();});
 start.addEventListener('click',()=>{if(!start.dataset.armed)closeMenu();});
 document.addEventListener('visibilitychange',()=>{ if(document.hidden && playing && !waiting && lives>0 && !levelComplete) openMenu(); });
-fitGameToViewport();init();resize();requestAnimationFrame(loop);
+fitGameToViewport();init();resize();requestAnimationFrame(loop);openWorlds(false);
 // Kein Service Worker: Die Testdatei läuft bewusst als eigenständige Download-Datei.
 
 
