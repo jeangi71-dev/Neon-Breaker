@@ -4357,7 +4357,7 @@ function juiceScale(){
   for(const b of [ball,...extra]){
     if(!b||b.caught) continue;
     const d=Math.hypot(b.x-cx,b.y-cy),toward=(cx-b.x)*b.vx+(cy-b.y)*b.vy>0;
-    if(d<95&&toward){slowMo=Math.min(1,slowMo+0.2);return 0.3;}
+    if(d<40&&toward){slowMo=Math.min(1,slowMo+0.2);return 0.3;} // erst ganz nah (vorher 95 px)
   }
   slowMo=Math.max(0,slowMo-0.1);
   return 1;
