@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="de"><meta charset="utf-8"><title>Neon Breaker – Gestaltung</title>
+<style>body{margin:0;background:#15151c;color:#fff;font-family:Consolas,monospace;padding:20px}h1{font-size:24px;margin:0 0 14px}
+.g{display:grid;grid-template-columns:repeat(3,360px);gap:22px}.c h2{font-size:19px;margin:0 0 4px;color:#ffd60a}.c p{font-size:14px;line-height:1.35;margin:8px 0 0;color:#d5d5df}canvas{display:block;width:360px;height:600px;border:3px solid #444}</style>
+<h1>NEON BREAKER · ARCADE, ABER MODERNER</h1><div class="g">
+<div class="c"><h2>A · Arcade klar</h2><canvas id=A width=720 height=1200></canvas><p>Wie heute, aber jedes Level ist ein farbiges Bild. Ruhig, am besten lesbar.</p></div>
+<div class="c"><h2>B · Arcade-Welten</h2><canvas id=B width=720 height=1200></canvas><p>Jede Welt hat einen eigenen, dunklen Hintergrund, der sich langsam bewegt: hier das Meer mit Blasen.</p></div>
+<div class="c"><h2>C · Neon-Arcade</h2><canvas id=C width=720 height=1200></canvas><p>Leuchtende Steine mit Glanz, dahinter ein Neon-Gitter mit Sonne.</p></div></div>
+<script>
+const PAL={"R":"#ff2d55","O":"#ff9500","Y":"#ffd60a","G":"#34c759","D":"#1f7a38","B":"#0a84ff","M":"#1c3f94","C":"#5ce1ff","V":"#bf5af2","P":"#ff8ac4","W":"#f5f5f7","L":"#aeb4bf","K":"#4a4a55","N":"#9a5b2e","T":"#f0bf8c"},LA={"name":"QUALLE","rows":[".....PPPPP.....","...PPVVVVVPP...","..PVVVVVVVVVP..",".PVWVVVVVVVWVP.",".PVVVVVVVVVVVP.","PVVWKVVVVVKWVVP","PVVKKVVVVVKKVVP","PVVVVVKKKVVVVVP","PPVPPVPPPVPPVPP",".C.P.C.P.C.P.C.","C..P.C.P.C.P..C","C.P..C.P.C..P.C",".C.P..CPC..P.C.",".C.P.C.P.C.P.C.","..C.P.....P.C.."]},LB={"name":"RAKETE","rows":[".......R.......","......RRR....Y.",".Y...RRRRR.....",".....WWWLL.....","....WWWWWLL....","....WWCCBLL....",".Y..WWCBBLL..C.","....WWBBMLL....","...RWWWWWLLR...","..RRWWWWWLLRR..",".RRRRRRRRRRRRR.",".RR.WWWWWLL.RR.",".R...#K#K#...R.","....OYYYYYO....",".....OYWYO....."]};
+let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+function scene(id,mode,L){const x=document.getElementById(id).getContext('2d');x.scale(2,2);const W=360,H=600;x.fillStyle='#000';x.fillRect(0,0,W,H);
+ const px=(X,Y,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(X),Math.round(Y),w,h)};
+ if(mode==='B'){const bands=['#06263d','#052036','#041a2e','#031526','#02101e'];bands.forEach((c,i)=>px(0,i*120,W,120,c));
+  for(let i=0;i<5;i++){x.fillStyle='rgba(92,225,255,.05)';x.beginPath();const u=30+i*75;x.moveTo(u,0);x.lineTo(u+26,0);x.lineTo(u-40,430);x.lineTo(u-100,430);x.fill()}
+  for(let i=0;i<W;i+=6){const h=26+14*Math.sin(i/37)+8*Math.sin(i/13);px(i,H-h,6,h,'#12323a')}
+  for(let k=0;k<9;k++){const X=14+k*41;const n=6+Math.floor(rnd()*9);for(let j=0;j<n;j++)px(X+(Math.sin(j*.9+k)*5),H-30-j*8,6,8,k%2?'#0f4a3c':'#14563f')}
+  for(let k=0;k<26;k++){const r=3+Math.floor(rnd()*4)*2,X=rnd()*W,Y=rnd()*H;x.strokeStyle='rgba(92,225,255,.28)';x.lineWidth=2;x.strokeRect(Math.round(X),Math.round(Y),r,r)}
+  [[60,450,1],[270,480,-1],[180,425,1]].forEach(([X,Y,d])=>{px(X,Y,18,8,'#1d5a70');px(X+(d>0?-6:18),Y-2,6,12,'#1d5a70');px(X+(d>0?13:3),Y+2,2,2,'#9fe8ff')})}
+ if(mode==='C'){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a0220');g.addColorStop(.7,'#2a0845');g.addColorStop(.72,'#0a0118');g.addColorStop(1,'#12022a');x.fillStyle=g;x.fillRect(0,0,W,H);
+  for(let k=0;k<50;k++)px(rnd()*W,rnd()*380,2,2,'rgba(255,255,255,.45)');
+  const sg=x.createLinearGradient(0,330,0,430);sg.addColorStop(0,'#ffb300');sg.addColorStop(1,'#ff2d95');x.globalAlpha=.55;x.fillStyle=sg;x.beginPath();x.arc(W/2,430,85,Math.PI,0);x.fill();x.globalAlpha=1;for(let i=0;i<5;i++)px(80,372+i*13,200,3+i,'#260740');
+  x.strokeStyle='rgba(191,90,242,.6)';x.lineWidth=1;for(let i=-12;i<=12;i++){x.beginPath();x.moveTo(W/2+i*14,430);x.lineTo(W/2+i*70,H);x.stroke()}for(let i=0;i<9;i++){const Y=430+i*i*2.6;x.beginPath();x.moveTo(0,Y);x.lineTo(W,Y);x.stroke()}}
+ const side=6,gap=2,bw=(W-12-28)/15,bh=18,p=21,top=34;
+ L.rows.forEach((r,ry)=>[...r].forEach((c,cx)=>{if(c==='.')return;const X=side+cx*(bw+gap),Y=top+ry*p,col=c==='#'?'#8e8e93':PAL[c];
+  if(mode==='C'){x.save();x.shadowColor=col;x.shadowBlur=12;x.fillStyle=col;x.beginPath();x.roundRect(X,Y,bw,bh,4);x.fill();x.restore();const g=x.createLinearGradient(0,Y,0,Y+bh);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.45,'rgba(255,255,255,.06)');g.addColorStop(1,'rgba(0,0,0,.3)');x.fillStyle=g;x.beginPath();x.roundRect(X,Y,bw,bh,4);x.fill()}
+  else{px(X,Y,bw,bh,col);px(X,Y,bw,2,'rgba(255,255,255,.38)');px(X,Y,2,bh,'rgba(255,255,255,.38)');px(X,Y+bh-2,bw,2,'rgba(0,0,0,.42)');px(X+bw-2,Y,2,bh,'rgba(0,0,0,.42)')}
+  if(c==='#')[[4,4],[bw-6,4],[4,bh-6],[bw-6,bh-6]].forEach(q=>px(X+q[0],Y+q[1],2,2,'#333'))}));
+ // Ball mit Spur, Schlaeger
+ for(let i=6;i>0;i--){x.globalAlpha=.5-i*.07;px(214-i*7,470+i*9,9,9,mode==='C'?'#ff2dd1':'#ffd60a')}x.globalAlpha=1;px(213,468,11,11,'#fff');
+ const py=560;if(mode==='C'){x.save();x.shadowColor='#5ce1ff';x.shadowBlur=16;x.fillStyle='#5ce1ff';x.beginPath();x.roundRect(130,py,92,13,6);x.fill();x.restore();x.fillStyle='#fff9';x.fillRect(138,py+2,76,3)}
+ else{px(130,py,92,13,'#d8d8dc');px(130,py,14,13,'#ff2d55');px(208,py,14,13,'#ff2d55');px(130,py,92,3,'#fff8')}
+ x.fillStyle='#fff';x.font='700 14px Consolas';x.fillText(L.name,10,21);x.textAlign='right';x.fillStyle='#ffd60a';x.fillText('★★★',350,21)}
+scene('A','A',LA);scene('B','B',LA);scene('C','C',LA);
+</script></html>
