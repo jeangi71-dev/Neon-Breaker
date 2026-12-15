@@ -3891,6 +3891,7 @@ function draw(){
  if(shockShake>0){ x.save(); const amp=settings.shake?shockShake*.55:0; x.translate((Math.random()-.5)*amp,(Math.random()-.5)*amp); }
   // Retro-Spielhalle: schwarzer Grund, Regenbogen-Mauer mit Pixelkanten.
   x.fillStyle='#000';x.fillRect(0,0,W,H);
+  drawWorldBackground();
   const RETRO=['#ff2d55','#ff9500','#ffd60a','#34c759','#0a84ff','#bf5af2'];
   const darkCol=c=>DARK_RETRO[c]||'rgb('+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*.72)).join(',')+')';
   const band=Math.max(1,Math.ceil(Math.max(1,levelGrid.levelRows||11)/RETRO.length));
@@ -4242,6 +4243,65 @@ const MAJOR=[0,2,4,5,7,9,11,12,14,16,17,19,21,23,24];
 function comboMult(){return combo>=12?3:(combo>=6?2:1)}
 function comboPitch(){return Math.pow(2,MAJOR[Math.min(combo,MAJOR.length-1)]/12)}
 function fxOn(){return settings.shake}
+/* ===== Gestaltung B «Arcade-Welten»: dunkler, langsam bewegter Hintergrund je Welt ===== */
+let bgCache={w:-1};
+function bgRand(seed){let s=seed*9301+49297;return()=>(s=(s*16807)%2147483647)/2147483647;}
+function drawWorldBackground(){
+  const wi=Math.max(0,Math.ceil(level/10)-1),kind=wi%10,wc=WORLD_COLORS[wi]||'#0a84ff';
+  const t=fxOn()?performance.now()/1000:0;
+  if(bgCache.w!==wi){const r=bgRand(wi+1);bgCache={w:wi,p:Array.from({length:40},()=>({x:r(),y:r(),s:r(),v:.3+r()*.7}))};}
+  const P=bgCache.p,tint=(a)=>{const c=parseInt(wc.slice(1),16);return 'rgba('+(c>>16)+','+((c>>8)&255)+','+(c&255)+','+a+')';};
+  x.save();
+  if(kind===0){ // Meer: Bänder, Lichtstrahlen, Blasen, Seegras
+    for(let i=0;i<5;i++){x.fillStyle=['#06243a','#051e33','#04192b','#031424','#02101c'][i];x.fillRect(0,i*H/5,W,H/5+1);}
+    x.fillStyle='rgba(92,225,255,.045)';for(let i=0;i<4;i++){const u=W*.12+i*W*.24+Math.sin(t*.3+i)*10;x.beginPath();x.moveTo(u,0);x.lineTo(u+24,0);x.lineTo(u-50,H*.6);x.lineTo(u-100,H*.6);x.fill();}
+    for(let i=0;i<W;i+=6){const k=20+10*Math.sin(i/37+t*.4)+6*Math.sin(i/13);x.fillStyle='#0f2e36';x.fillRect(i,H-k,6,k);}
+    x.strokeStyle='rgba(92,225,255,.3)';x.lineWidth=2;for(const q of P){const y=((q.y-t*.03*q.v)%1+1)%1;const r=3+Math.floor(q.s*3)*2;x.strokeRect(Math.round(q.x*W),Math.round(y*H),r,r);}
+  }else if(kind===1){ // Nachthimmel mit Mond und Sternschnuppe
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#05061a');g.addColorStop(1,'#141033');x.fillStyle=g;x.fillRect(0,0,W,H);
+    for(const q of P){const a=.3+.5*Math.abs(Math.sin(t*q.v*2+q.s*9));x.fillStyle='rgba(255,255,255,'+a+')';const s=q.s>.8?3:2;x.fillRect(Math.round(q.x*W),Math.round(q.y*H*.8),s,s);}
+    x.fillStyle='#2a2a3d';x.beginPath();x.arc(W*.82,H*.7,22,0,7);x.fill();x.fillStyle='#1b1b2c';x.beginPath();x.arc(W*.8,H*.69,8,0,7);x.fill();
+    const sx=((t*.12)%1.4)*W-W*.2;x.fillStyle='rgba(255,255,255,.5)';x.fillRect(sx,H*.3+sx*.3,14,2);
+  }else if(kind===2){ // Sonnenuntergang mit Hügeln
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a0a2a');g.addColorStop(.55,'#3a0f2c');g.addColorStop(1,'#120613');x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.fillStyle='rgba(255,120,40,.22)';x.beginPath();x.arc(W/2,H*.62,70+3*Math.sin(t),Math.PI,0);x.fill();
+    for(let i=0;i<4;i++){x.fillStyle='#120613';x.fillRect(0,H*.62-i*0+i*12+2,W,4);}
+    x.fillStyle='#0d0710';for(let i=0;i<=W;i+=4){const k=H*.62+18*Math.sin(i/40)+10*Math.sin(i/17+1);x.fillRect(i,k,4,H-k);}
+  }else if(kind===3){ // Dschungel: dunkle Blätter
+    x.fillStyle='#061a0e';x.fillRect(0,0,W,H);
+    for(const q of P){const sway=Math.sin(t*.6+q.s*6)*4;x.fillStyle=q.s>.5?'#0a2a16':'#0c3419';x.beginPath();x.ellipse(q.x*W+sway,q.y*H,10+q.s*18,5+q.s*7,q.s*3,0,7);x.fill();}
+    x.fillStyle='rgba(52,199,89,.08)';for(let i=0;i<3;i++){x.fillRect(W*.2*i+W*.1+Math.sin(t+i)*5,0,3,H);}
+  }else if(kind===4){ // Weltraum: Nebel und Sterne
+    x.fillStyle='#03030c';x.fillRect(0,0,W,H);
+    const g=x.createRadialGradient(W*.7,H*.35,10,W*.7,H*.35,W*.7);g.addColorStop(0,tint(.18));g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+    for(const q of P){const y=((q.y+t*.01*q.v)%1+1)%1;x.fillStyle='rgba(255,255,255,'+(.2+q.s*.6)+')';x.fillRect(Math.round(q.x*W),Math.round(y*H),q.s>.85?3:1.5,q.s>.85?3:1.5);}
+    x.fillStyle=tint(.35);x.beginPath();x.arc(W*.15,H*.8,16,0,7);x.fill();x.fillStyle='rgba(0,0,0,.4)';x.beginPath();x.arc(W*.12,H*.78,6,0,7);x.fill();
+  }else if(kind===5){ // Lava: dunkle Glut
+    x.fillStyle='#160505';x.fillRect(0,0,W,H);
+    for(let i=0;i<W;i+=8){const k=H*.85+6*Math.sin(i/30+t);const g=x.createLinearGradient(0,k,0,H);g.addColorStop(0,'#5a1a05');g.addColorStop(1,'#2a0a02');x.fillStyle=g;x.fillRect(i,k,8,H-k);}
+    for(const q of P){const y=((q.y-t*.02*q.v)%1+1)%1;x.fillStyle='rgba(255,120,30,'+(.15+.35*Math.abs(Math.sin(t*2+q.s*7)))+')';x.fillRect(Math.round(q.x*W),Math.round(y*H),2,2);}
+  }else if(kind===6){ // Eis: Lichtstrahlen und Flocken
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#071424');g.addColorStop(1,'#0c2238');x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.fillStyle='rgba(180,230,255,.05)';for(let i=0;i<5;i++){const u=i*W*.22+Math.sin(t*.2+i)*8;x.beginPath();x.moveTo(u,0);x.lineTo(u+30,0);x.lineTo(u+90,H);x.lineTo(u+40,H);x.fill();}
+    for(const q of P){const y=((q.y+t*.02*q.v)%1+1)%1,xx=q.x*W+Math.sin(t+q.s*6)*6;x.fillStyle='rgba(220,240,255,.55)';x.fillRect(xx,y*H,2,2);x.fillRect(xx-2,y*H,6,.8);x.fillRect(xx,y*H-2,.8,6);}
+  }else if(kind===7){ // Stadt bei Nacht
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#070716');g.addColorStop(1,'#140d24');x.fillStyle=g;x.fillRect(0,0,W,H);
+    const r=bgRand(wi+7);let cx=0;x.fillStyle='#0d0c1c';while(cx<W){const bw=18+r()*26,bh=H*.12+r()*H*.3;x.fillRect(cx,H-bh,bw-3,bh);for(let yy=H-bh+8;yy<H-8;yy+=12)for(let xx=cx+4;xx<cx+bw-8;xx+=9){const on=(Math.sin(xx*3.1+yy*1.7+Math.floor(t*.25))>.55);if(on){x.fillStyle='rgba(255,214,10,.22)';x.fillRect(xx,yy,3,4);}}x.fillStyle='#0d0c1c';cx+=bw;}
+  }else if(kind===8){ // Wüste: Dünen und Sonne
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a0f05');g.addColorStop(1,'#2a1606');x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.fillStyle='rgba(255,180,60,.15)';x.beginPath();x.arc(W*.75,H*.55,28,0,7);x.fill();
+    x.fillStyle='#231104';for(let i=0;i<=W;i+=4){const k=H*.72+14*Math.sin(i/60+t*.1);x.fillRect(i,k,4,H-k);}
+    x.fillStyle='#1b0d03';for(let i=0;i<=W;i+=4){const k=H*.84+10*Math.sin(i/35+2);x.fillRect(i,k,4,H-k);}
+  }else{ // Neon-Gitter (Finale-Welten)
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#08021a');g.addColorStop(1,'#1a0530');x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.strokeStyle=tint(.22);x.lineWidth=1;const hy=H*.6;for(let i=-10;i<=10;i++){x.beginPath();x.moveTo(W/2+i*12,hy);x.lineTo(W/2+i*80,H);x.stroke();}
+    for(let i=0;i<9;i++){const yy=hy+((i*i*2.4+t*20)%(H-hy));x.beginPath();x.moveTo(0,yy);x.lineTo(W,yy);x.stroke();}
+    for(const q of P){x.fillStyle='rgba(255,255,255,'+(.2+.4*Math.abs(Math.sin(t+q.s*8)))+')';x.fillRect(q.x*W,q.y*hy,2,2);}
+  }
+  // Leichte Abdunklung oben, damit die Steine klar bleiben
+  const v=x.createLinearGradient(0,0,0,H*.55);v.addColorStop(0,'rgba(0,0,0,.35)');v.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=v;x.fillRect(0,0,W,H*.55);
+  x.restore();
+}
 function onPaddleHit(b){b.padT=gameTime;b.padSum=-1;
   paddleBump=8;
   if(combo>=3) addComboText('SERIE '+combo,'#888',0.7);
