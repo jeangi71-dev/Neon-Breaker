@@ -74,7 +74,7 @@ canvas{display:block;width:100%;height:var(--game-h,600px);touch-action:none;bac
 .legend i{display:grid;place-items:center;width:26px;height:16px;flex:none;font-style:normal;font-size:10px}
 .lg-norm{background:#0a84ff}.lg-two,.lg-three{background:#0756a8;color:#fff;font-size:8px!important;letter-spacing:1px}
 .lg-silver{background:#8e8e93}.lg-extra{background:#000;border:2px solid #ff3b3b;color:#ff3b3b;box-shadow:0 0 8px #ff3b3b}.lg-rand{background:linear-gradient(135deg,#ff2d55,#ff9500,#ffd60a,#34c759,#0a84ff,#bf5af2);color:#fff;text-shadow:1px 1px 0 #000}
-#soundBtn{min-width:40px}
+#soundBtn,#pauseBtn{min-width:40px}
 #toast{position:absolute;left:50%;top:40%;transform:translateX(-50%);z-index:30;background:#000;border:3px solid #ffd60a;color:#ffd60a;padding:8px 14px;text-align:center;pointer-events:none;white-space:nowrap;animation:toastIn .18s steps(3,end)}
 #toast b{display:block;font-size:15px;letter-spacing:.16em}
 #toast small{display:block;color:#ddd;font-size:10px;letter-spacing:.06em;margin-top:3px}
@@ -199,7 +199,7 @@ canvas{display:block;width:100%;height:var(--game-h,600px);touch-action:none;bac
 
       <div class="tabpanel hidden" id="tab-hilfe">
         <div class="mlabel">SO GEHT'S</div>
-        <div class="mnote">Tippe ins Feld, wohin der Ball fliegen soll. Wische, um den Schläger zu bewegen. Fang fallende Extras mit dem Schläger.</div>
+        <div class="mnote">Vor dem Abschuss: Wische, um den Schläger zu verschieben, dann tippe dorthin, wo der Ball hinfliegen soll. Im Spiel: Wischen bewegt den Schläger. Fang fallende Extras. ❚❚ = Pause.</div>
         <div class="mlabel">STEINE</div>
         <div class="legend">
           <div><i class="lg-norm"></i>1 TREFFER</div>
@@ -253,7 +253,7 @@ canvas{display:block;width:100%;height:var(--game-h,600px);touch-action:none;bac
 
   <div class="bottom">
     <div id="lives" aria-label="Leben"></div>
-    <div class="btns"><button id="soundBtn" type="button" aria-label="Ton aus">🔊</button><button id="menuBtn" type="button" aria-label="Pause und Menü">❚❚ MENÜ</button></div>
+    <div class="btns"><button id="pauseBtn" type="button" aria-label="Pause">❚❚</button><button id="soundBtn" type="button" aria-label="Ton aus">🔊</button><button id="menuBtn" type="button" aria-label="Menü">☰ MENÜ</button></div>
   </div>
 </div>
 
@@ -1510,13 +1510,20 @@ function levelBuild(){
   const p=(level-1)/(MAX_LEVEL-1),hard=level%10===0?.2+.1*p:.03+.12*p;
   rows.forEach((line,row)=>[...line].forEach((c,col)=>{
     if(c==='.')return;
-    const silver=c==='#',r=Math.random();
-    const type=!silver&&r<.06?pickSpecialType():null;
-    const randomTransform=!silver&&!type&&r<.075;
-    const hp=!silver&&!type&&!randomTransform&&Math.random()<hard?(level%10===0&&Math.random()<.25?3:2):1;
+    const silver=c==='#';
+    const type=null,randomTransform=false;
+    const hp=!silver&&Math.random()<hard?(level%10===0&&Math.random()<.25?3:2):1;
     bricks.push({x:side+col*(bw+gap),y:top+row*pitch,w:bw,h:bh,hp,alive:true,col:NORMAL_BLOCK_COLOR,
       pcol:silver?null:PIC_COLORS[c],type,row,colIndex:col,randomTransform,indestructible:silver});
   }));
+  // Extras und Überraschungen: feste Anzahl je Level (abhängig von der Steinzahl), zufällig verteilt.
+  {
+    const pool=bricks.filter(b=>!b.indestructible);
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+    const nExtra=Math.max(6,Math.min(11,Math.round(pool.length*.055))),nRand=Math.max(1,Math.min(3,Math.round(pool.length*.012)));
+    pool.slice(0,nExtra).forEach(b=>{b.type=pickSpecialType();b.hp=1;});
+    pool.slice(nExtra,nExtra+nRand).forEach(b=>{b.randomTransform=true;b.hp=1;});
+  }
   if(level%2===0){
     const plain=bricks.filter(b=>!b.type&&!b.randomTransform&&!b.indestructible&&b.hp===1);
     if(plain.length){const b=plain[Math.floor(Math.random()*plain.length)];b.type='life';b.col=specialColors.life;lifeRewardReservedThisLevel=true;}
@@ -2735,7 +2742,7 @@ function ensureStartMessageState(){
     if(msg.textContent==='TIPPE ZUM ABSCHUSS' || msg.textContent==='TIPPE ZUM STARTEN' || msg.textContent==='LEVEL 1 · TIPPE ZUM STARTEN') msg.classList.add('hidden');
   }
 }
-function currentSpeed(){return Math.min(15.75,9.75+(level-1)*0.06)}
+function currentSpeed(){return Math.min(14.5,7.8+(level-1)*0.014)} // Level 1 ≈ 7,8 · Level 100 ≈ 9,2 · Level 500 = 14,5
 function speedRamp(){ return Math.min(1.25,1 + Math.floor(gameTime/1200)*0.025); } // alle ~20 s +2,5%, sanft bis max. +25%
 function effectiveSpeed(){ return currentSpeed()*speedRamp()*speedMultiplier*(timers.slow>0?.62:1); }
 function addPoints(base){ score += Math.round(base*speedMultiplier*comboMult()*(level%10===5?2:1)); }
@@ -2970,8 +2977,18 @@ function aimCaughtAt(clientX,clientY){
  return true;
 }
 
+let quickPause=false;
+const PAUSE_TEXT='PAUSE · TIPPEN ZUM WEITERSPIELEN';
+function togglePause(){
+  if(!playing||levelComplete||lives<=0){openMenu();return;}
+  if(quickPause){quickPause=false;paused=false;last=performance.now();msg.classList.add('hidden');if(settings.music)startArcadeBGM();}
+  else{quickPause=true;paused=true;msg.textContent=PAUSE_TEXT;msg.classList.remove('hidden');try{stopArcadeBGM();}catch(_){}}
+}
+document.getElementById('pauseBtn').addEventListener('pointerdown',e=>e.stopPropagation());
+document.getElementById('pauseBtn').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();initAudio();togglePause();});
 c.addEventListener('pointerdown',e=>{
  if(speedOverlay.contains(e.target))return;
+ if(quickPause){e.preventDefault();togglePause();return;}
  initAudio();
  startArcadeBGM();
  e.preventDefault();
@@ -2991,9 +3008,8 @@ c.addEventListener('pointermove',e=>{
  const totalX=e.clientX-touchState.startX;
  const totalY=e.clientY-touchState.startY;
  if(!touchState.moved && Math.abs(totalX)>=7 && Math.abs(totalX)>=Math.abs(totalY)) touchState.moved=true;
- if(waiting){
-   // Beim Abschuss bleibt der Balken fixiert; der Finger zielt nur die Kugel.
- }else if(touchState.moved && playing && !levelComplete){
+ if(touchState.moved && playing && !levelComplete){
+   // Wischen verschiebt den Balken – auch vor dem Abschuss (die Kugel liegt dann wieder auf dem Balken).
    // Der Balken folgt auch dann, wenn der Finger unterhalb des Balkens
    // bzw. außerhalb des Canvas weiter nach links/rechts wischt.
    move(e.clientX);
@@ -3008,7 +3024,7 @@ c.addEventListener('pointermove',e=>{
 document.addEventListener('pointermove',e=>{
  if(touchState.id!==e.pointerId)return;
  if(!touchState.moved)return;
- if(waiting || !playing || levelComplete)return;
+ if(!playing || levelComplete)return;
  e.preventDefault();
  move(e.clientX);
 },{passive:false});
@@ -4467,6 +4483,7 @@ function juiceDraw(){
 
 const DARK_RETRO={'#ff2d55':'#a81d38','#ff9500':'#a86200','#ffd60a':'#a38a06','#34c759':'#21803a','#0a84ff':'#0756a8','#bf5af2':'#7a3a9c'};
 function openMenu(){
+  if(quickPause){quickPause=false;msg.classList.add('hidden');}
   paused=true;
   const over=lives<=0;
   menuEl.querySelector('h2').textContent = over ? 'GAME OVER' : (playing ? 'PAUSE' : 'MENÜ');
@@ -4593,6 +4610,7 @@ function startLevelAt(L){
   levelKindMsg();
 }
 function closeMenu(){
+  quickPause=false;
   paused=false;
   last=performance.now();
   menuEl.classList.add('hidden');
